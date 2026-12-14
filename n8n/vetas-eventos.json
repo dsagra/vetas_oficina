@@ -1,0 +1,95 @@
+{
+  "name": "Oficina VETAS - eventos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vetas-evento",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "8f175f1a-a62f-4eab-b244-6e513b9cf50e",
+      "name": "Recibir evento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "238d04f3-d051-4199-98b0-9fb5c12d8575"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Guarda el evento que manda un agente en la memoria del flujo\nconst s = $getWorkflowStaticData('global');\ns.eventos = s.eventos || [];\ns.ultimoId = (s.ultimoId || 0) + 1;\nconst b = $json.body || {};\nconst ev = {\n  id: s.ultimoId,\n  agente: String(b.agente || '').toLowerCase(),\n  estado: b.estado === 'trabajando' ? 'trabajando' : 'listo',\n  texto: String(b.texto || '').slice(0, 200),\n  hora: new Date().toISOString(),\n};\ns.eventos.push(ev);\nif (s.eventos.length > 100) s.eventos = s.eventos.slice(-100);\nreturn [{ json: { ok: true, id: ev.id } }];"
+      },
+      "id": "40b107f8-8307-45b4-bd79-36ce5b41e567",
+      "name": "Guardar evento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "path": "vetas-eventos",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "https://dsagra.github.io"
+        }
+      },
+      "id": "85f8e683-434f-4d26-b571-4d13b27c350f",
+      "name": "Leer eventos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "b7ff4784-a9f3-4ceb-9708-c23c11506a4a"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devuelve los eventos nuevos (los que tienen id mayor a ?desde=)\nconst s = $getWorkflowStaticData('global');\nconst desde = Number(($json.query || {}).desde || 0);\nreturn [{ json: { eventos: (s.eventos || []).filter(e => e.id > desde) } }];"
+      },
+      "id": "f2c6c9f8-120c-4b0f-8d60-67a4fed69e96",
+      "name": "Devolver eventos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir evento": {
+      "main": [
+        [
+          {
+            "node": "Guardar evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer eventos": {
+      "main": [
+        [
+          {
+            "node": "Devolver eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

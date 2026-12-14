@@ -1,0 +1,74 @@
+{
+  "name": "Oficina VETAS - prueba",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6b35a89c-73b1-46fb-9272-47c09d2bd9bc",
+      "name": "Probar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const textos = [\n  'Email enviado a fábrica de muebles en Córdoba',\n  'Email enviado a proveedor de herrajes en Monterrey',\n  'Email enviado a aserradero en Misiones',\n];\nreturn [{ json: { agente: 'vale', estado: 'listo', texto: textos[Math.floor(Math.random() * textos.length)] } }];"
+      },
+      "id": "0a0d83fd-a9ec-4e31-bf40-36d26e0fb325",
+      "name": "Armar evento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/vetas-evento",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "00164888-7a37-4440-a793-9a13ff9b0a8a",
+      "name": "Avisar a la oficina",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Probar": {
+      "main": [
+        [
+          {
+            "node": "Armar evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento": {
+      "main": [
+        [
+          {
+            "node": "Avisar a la oficina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oficina de VETAS</title>
+<link rel="icon" href="https://www.vetas.com/images/vetaslogo.png">
+<meta name="claude:search" content="Oficina virtual en pixel art de VETAS, la revista de la industria de la madera y el mueble, donde agentes de IA venden publicidad, siguen respuestas, buscan proveedores, escriben noticias, arman el newsletter y siguen las ferias. Tocás un personaje para ver su tarea, cómo se activa, sus herramientas y sus últimos resultados. Parecido a AI Town.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b140e;--panel:#2a1f16;--line:#4d3826;--ink:#fbf3e8;--mut:#cfbba3;--acc:#f2b04a;--pink:#9fd07a;--brand:#2f4a3a;--ok:#8fe0a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:20px 16px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);color:var(--acc)}
+.brand{display:flex;gap:14px;align-items:center}.brand img{height:60px;width:auto;max-width:180px;object-fit:contain;flex:none;background:#fff;padding:8px 12px;border-radius:8px;box-shadow:0 0 0 3px var(--acc)}
+header small{display:block;font:700 13px "Baloo 2",sans-serif;letter-spacing:.02em;color:var(--pink)}
+header p{margin:6px 0 0;color:var(--mut)}
+.ctl{display:flex;gap:8px}
+.ctl button{min-height:44px;padding:0 16px;background:var(--panel);border:2px solid var(--line);border-radius:6px;cursor:pointer;font-family:"Baloo 2",sans-serif;font-weight:700;font-size:16px}
+.ctl button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+</style>
+<header>
+  <div class="brand"><img src="https://www.vetas.com/images/vetaslogo.png" alt="Logo de VETAS" height="60" onerror="this.remove()"><div><small>Revista de la industria de la madera y el mueble</small><h1>La oficina de VETAS</h1><p>Mirá al equipo trabajar. Tocá un personaje para ver qué hace.</p></div></div>
+  <div class="ctl"><button id="pause" aria-pressed="false">Pausar</button><button id="speed">Velocidad ×1</button></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 360px}}
+.wrap{align-self:start}
+.stage{position:relative;border:4px solid var(--acc);border-radius:10px;overflow:hidden;background:#1b140e}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
+.ov{position:absolute;inset:0;pointer-events:none}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fffdf5;color:#1b1a2e;font:700 12px/1.25 Nunito,sans-serif;padding:4px 7px;border-radius:6px;border:2px solid #1b1a2e;white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis}
+.tag{position:absolute;transform:translate(-50%,0);font:500 12px "Pixelify Sans",sans-serif;color:#fff;background:rgba(12,11,26,.78);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.tag.sel{background:var(--acc);color:#2a1f16}
+.note{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.note.on{color:var(--ok)}
+@media(max-width:600px){.bub{font-size:10px;padding:2px 4px;border-width:1px}.tag{font-size:10px;padding:0 4px}}
+.side{display:grid;gap:16px;align-content:start}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:16px}
+.card h2{font-size:22px;margin-bottom:10px}
+.ag{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;padding:8px 10px;margin:0 0 6px;background:transparent;border:2px solid transparent;border-radius:6px;text-align:left;cursor:pointer}
+.ag:hover{background:#3a2b1e}
+.ag[aria-pressed=true]{border-color:var(--acc);background:#3a2b1e}
+.ag i,.dh i{flex:none;width:14px;height:14px;border-radius:2px;box-shadow:0 0 0 2px #0c0b1a}
+.nm{flex:1;font-size:14px;line-height:1.3}
+.nm small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag em{font:700 18px "Pixelify Sans",sans-serif;font-style:normal;color:var(--ok)}
+.dh{display:flex;gap:12px;align-items:center;margin-bottom:12px}.dh i{width:20px;height:20px}
+.dh p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.grp{color:var(--acc)}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px}
+dt{color:var(--mut)}dd{margin:0}
+dd.big{font:800 26px/1 "Baloo 2",sans-serif;color:var(--ok)}
+h3{font-size:18px;margin:16px 0 8px}
+ol{list-style:none;margin:0;padding:0;font-size:14px}
+ol li{padding:7px 0;border-top:1px solid var(--line)}
+time{color:var(--acc);font:500 13px "Pixelify Sans",sans-serif;margin-right:8px}
+#feed b{margin-right:6px}
+</style>
+<main>
+  <div class="wrap">
+    <div class="stage"><canvas id="cv" width="320" height="180" aria-label="Oficina de VETAS en pixel art con seis agentes trabajando"></canvas><div class="ov" id="ov"></div></div>
+    <p class="note" id="note">Datos de ejemplo: los agentes todavía no están conectados a n8n.</p>
+  </div>
+  <aside class="side">
+    <section class="card" id="detail"></section>
+    <section class="card"><h2>Equipo</h2><div id="list"></div></section>
+    <section class="card"><h2>Actividad</h2><ol id="feed"></ol></section>
+  </aside>
+</main>
+
+<script>
+{
+const W=320,H=180;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const ov=document.getElementById('ov'),det=document.getElementById('detail'),listEl=document.getElementById('list'),feedEl=document.getElementById('feed');
+const pauseB=document.getElementById('pause'),speedB=document.getElementById('speed');
+let now=0,sel=null,paused=false,spd=1,last=performance.now(),live=false,lastId=0;
+const N8N='http://localhost:5678/webhook/vetas-eventos',noteEl=document.getElementById('note');
+const feed=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const R=(c,col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+const shade=h=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v*.72);return 'rgb('+f(n>>16)+','+f(n>>8&255)+','+f(n&255)+')'};
+
+const ST={mesa:{x:176,y:146,label:'Mesa de edición'},cafe:{x:292,y:104,label:'Café'},archivo:{x:30,y:98,label:'Archivo'},pizarra:{x:176,y:44,label:'Pizarra'}};
+const TRIP={mesa:'Hojeando la última edición',cafe:'Pausa de café',archivo:'Buscando en la base de contactos',pizarra:'Anotando en la pizarra'};
+
+const AG=[
+{id:'vale',name:'Vale',role:'Venta de avisos',grp:'Ventas',shirt:'#e8705a',hair:'#3b2416',skin:'#f1c29a',desk:{x:40,y:60},
+ flow:'Toma empresas de la base de contactos que todavía no fueron contactadas y les manda un email personalizado ofreciendo publicidad en la revista, la web o el newsletter. Máximo 30 por día.',
+ trig:'Días hábiles a las 11',tools:'n8n, base de contactos, Gmail, IA',
+ work:['Eligiendo empresas del día','Leyendo la web de la empresa','Personalizando el email','Enviando emails'],
+ res:['Email enviado a fábrica de muebles en Córdoba','Email enviado a proveedor de herrajes en Monterrey','Email enviado a aserradero en Misiones','Email enviado a fabricante de maquinaria en Caxias do Sul','30 emails enviados hoy'],
+ trips:['archivo','cafe']},
+{id:'martin',name:'Martín',role:'Seguimiento de respuestas',grp:'Ventas',shirt:'#4f8fd9',hair:'#d9a441',skin:'#e0a77e',desk:{x:120,y:60},
+ flow:'Lee las respuestas a los emails de venta, las clasifica (interesado, más adelante, no le interesa), manda el tarifario a los interesados y te avisa para que cierres.',
+ trig:'Llega una respuesta',tools:'n8n, Gmail, IA, base de contactos',
+ work:['Leyendo una respuesta','Clasificando el interés','Adjuntando el tarifario','Avisándote del interesado'],
+ res:['Interesado: fábrica de placas en Bogotá pidió tarifas','Más adelante: herrajes en Santiago, volver en marzo','Tarifario enviado a barnices en Rosario','Pidió baja: carpintería en Lima','Interesado: quiere aviso web + newsletter'],
+ trips:['archivo','pizarra']},
+{id:'caro',name:'Caro',role:'Guía de proveedores',grp:'Ventas',shirt:'#3fb58f',hair:'#191428',skin:'#f6d3b3',desk:{x:200,y:60},
+ flow:'Busca empresas nuevas del sector (maquinaria, herrajes, tableros, barnices) que todavía no están en la base, y las suma con sus datos de contacto como prospectos.',
+ trig:'Todos los días a las 9',tools:'n8n, Google Maps, web, Google Sheets, IA',
+ work:['Buscando fabricantes de tableros','Revisando la web de la empresa','Buscando el email de contacto','Guardando en la base'],
+ res:['Nueva empresa: tableros MDF en Paraná','Nueva empresa: herrajes en Guadalajara','Nueva empresa: CNC para madera en São Paulo','Repetida: ya estaba en la base','Nueva empresa: lacas y barnices en Medellín'],
+ trips:['archivo','pizarra']},
+{id:'leo',name:'Leo',role:'Noticias del sector',grp:'Contenido',shirt:'#c06bd6',hair:'#5a3a22',skin:'#c98d63',desk:{x:126,y:120},
+ flow:'Busca novedades de la industria de la madera y el mueble en Latinoamérica y deja borradores de notas cortas para que las revises antes de publicar.',
+ trig:'Todos los días a las 8',tools:'n8n, noticias web, IA, Google Docs',
+ work:['Buscando noticias del sector','Leyendo la fuente','Escribiendo el borrador','Eligiendo el título'],
+ res:['Borrador listo: suben las exportaciones de muebles','Borrador listo: nueva planta de tableros','Borrador listo: tendencias en herrajes','Descartada: noticia repetida'],
+ trips:['mesa','cafe']},
+{id:'ana',name:'Ana',role:'Newsletter',grp:'Contenido',shirt:'#f0a63a',hair:'#8a2f22',skin:'#f3c7a5',desk:{x:56,y:120},
+ flow:'Junta las notas de la semana y los avisos vigentes y arma el borrador del newsletter gratuito para que lo revises y lo mandes.',
+ trig:'Jueves a las 10',tools:'n8n, Google Docs, herramienta de newsletter, IA',
+ work:['Juntando las notas de la semana','Ordenando las secciones','Ubicando los avisos','Escribiendo la intro'],
+ res:['Newsletter listo para revisar: 5 notas, 2 avisos','Asunto propuesto: Lo nuevo en maquinaria','Newsletter listo para revisar: especial ferias'],
+ trips:['mesa','pizarra']},
+{id:'pablo',name:'Pablo',role:'Ferias y eventos',grp:'Contenido',shirt:'#e0567a',hair:'#c98a3a',skin:'#f0c4a0',desk:{x:196,y:120},
+ flow:'Mantiene al día el calendario de ferias del sector y saca de cada feria la lista de expositores, que pasa como prospectos para la venta de avisos.',
+ trig:'Lunes a las 9',tools:'n8n, webs de ferias, Google Sheets, IA',
+ work:['Revisando webs de ferias','Actualizando fechas','Bajando la lista de expositores','Cruzando con la base'],
+ res:['Feria actualizada: maquinaria para madera en Brasil','42 expositores nuevos como prospectos','Fecha cambiada: feria del mueble en México','Feria nueva en el calendario: Colombia'],
+ trips:['pizarra','cafe']}
+];
+
+/* fondo fijo */
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');
+// piso de parquet
+for(let ty=32,r=0;ty<H;ty+=8,r++)for(let tx=-(r%2)*12;tx<W;tx+=24){const c=((tx/24|0)+r)%3;R(b,['#b98250','#ad7645','#c48c58'][c],tx,ty,24,8);R(b,'#8f5d31',tx,ty,24,1);R(b,'#8f5d31',tx,ty,1,8);R(b,'rgba(255,240,210,.12)',tx+5,ty+3,9,1)}
+// pared verde con boiserie de madera
+R(b,'#2f4a3a',0,0,W,32);for(let x=0;x<W;x+=8)R(b,'#2a4334',x,0,1,22);
+R(b,'#6b4423',0,22,W,7);for(let x=0;x<W;x+=16)R(b,'#5a381c',x,22,1,7);R(b,'#8a5a30',0,22,W,1);R(b,'#3a2412',0,29,W,3);
+// ventanas al bosque
+for(const wx of [24,236]){R(b,'#3a2412',wx,3,48,19);R(b,'#9fd3e6',wx+2,5,44,15);R(b,'#c8e8f2',wx+2,5,44,5);R(b,'#fff4c0',wx+38,7,3,3);
+ [[4,10],[11,13],[18,9],[26,14],[34,11],[40,8]].forEach(([dx,h])=>{const x=wx+2+dx;for(let k=0;k<h;k++){const w=Math.max(1,(k/2|0));R(b,k%3?'#2f6b45':'#3d8257',x-w+2,20-h+k,w*2+1,1)}R(b,'#5a381c',x+2,19,1,1)});
+ R(b,'#3a2412',wx+23,5,2,15)}
+// alfombra verde
+R(b,'#2f5a40',96,100,128,10);R(b,'#3f7352',98,102,124,6);for(let x=100;x<220;x+=6)R(b,'#f2b04a',x,104,2,2);
+// cartel con el logo
+R(b,'#3a2412',82,4,62,20);R(b,'#ffffff',84,6,58,16);
+// pizarra
+R(b,'#9aa0b8',148,4,56,24);R(b,'#eef1f5',150,6,52,20);R(b,'#e8705a',153,9,20,1);R(b,'#4f8fd9',153,12,26,1);R(b,'#3fb58f',153,15,22,1);R(b,'#1b1a2e',153,19,14,1);
+[[186,8],[190,5],[194,10],[198,3]].forEach(([x,h])=>R(b,'#f2b04a',x,24-h,3,h));R(b,'#7b8098',152,26,48,2);
+// archivo: estante con revistas y biblioratos
+R(b,'#6e4527',4,58,20,40);R(b,'#4a2e1a',6,60,16,36);
+const bc=['#e8705a','#4f8fd9','#f2b04a','#3fb58f','#c06bd6'];
+[60,72,84].forEach((y0,row)=>{for(let i=0;i<4;i++)R(b,bc[(i+row)%5],7+i*4,y0+1,3,10);R(b,'#8a5a35',6,y0+11,16,1)});
+// café
+R(b,'#6e4527',280,84,24,14);R(b,'#8a5a35',280,84,24,3);R(b,'#4a4a5a',284,70,14,15);R(b,'#6c6c80',284,70,14,3);R(b,'#ff5a4a',294,75,2,2);R(b,'#f2efe6',288,80,4,4);
+const logo=new Image();logo.onload=()=>{const bw=54,bh=14,k=Math.min(bw/logo.naturalWidth,bh/logo.naturalHeight),w=logo.naturalWidth*k,h=logo.naturalHeight*k;b.imageSmoothingEnabled=true;b.drawImage(logo,113-w/2,14-h/2,w,h)};
+logo.onerror=()=>{b.fillStyle='#2f4a3a';b.font='bold 11px "Baloo 2",sans-serif';b.textAlign='center';b.fillText('VETAS',113,18)};logo.src='https://www.vetas.com/images/vetaslogo.png';
+const plant=(x,y)=>{R(b,'#b0603a',x,y,10,8);R(b,'#8f4c2c',x,y,10,2);R(b,'#3f8f4f',x+1,y-8,3,8);R(b,'#4fae5f',x+4,y-11,3,11);R(b,'#3f8f4f',x+7,y-7,3,7);R(b,'#6fcb7c',x+5,y-12,1,2)};
+plant(304,46);plant(6,160);plant(300,160);
+// mesa de edición: revistas, muestras de madera y una silla en miniatura
+R(b,'#5a381c',150,156,56,16);R(b,'#8a5a30',150,156,56,4);R(b,'#c48c58',150,160,56,1);
+[[0,'#e8705a'],[2,'#4f8fd9'],[4,'#f2b04a']].forEach(([d,c])=>{R(b,c,154+d,152-d,12,3);R(b,'#fffdf5',156+d,153-d,6,1)});
+[['#e8c48a',172],['#b5793f',177],['#7a4a26',182]].forEach(([c,x])=>{R(b,c,x,151,4,5);R(b,'rgba(0,0,0,.18)',x,154,4,1)});
+R(b,'#9c6a40',192,148,8,2);R(b,'#9c6a40',192,144,2,4);R(b,'#7a4a26',192,150,1,6);R(b,'#7a4a26',199,150,1,6);
+
+/* agentes */
+AG.forEach((a,i)=>{a.seat={x:a.desk.x+20,y:a.desk.y+4};a.x=a.seat.x;a.y=a.seat.y;a.path=[];a.state='work';a.t=rnd(1,4)+i*.6;a.bub=pick(a.work);a.status='Trabajando';a.face='down';a.f=0;a.flash=0;a.log=[];a.done=0;
+ a.tagEl=document.createElement('div');a.tagEl.className='tag';a.tagEl.textContent=a.name;
+ a.bubEl=document.createElement('div');a.bubEl.className='bub';ov.append(a.tagEl,a.bubEl);
+ for(let k=3;k>=1;k--){const d=new Date(Date.now()-(k*9+i*2)*60000),r={t:fmt(d),txt:pick(a.res)};a.log.unshift(r);a.done++;feed.push({a,r,ts:+d})}});
+feed.sort((p,q)=>q.ts-p.ts);
+
+const LANES=[100,176,260];
+const cy=y=>y<=80?44:96;
+function go(a,t){const p=[],ca=cy(a.y),ct=cy(t.y);p.push({x:a.x,y:ca});
+ if(ca!==ct){const l=LANES.reduce((m,v)=>Math.abs(v-a.x)+Math.abs(v-t.x)<Math.abs(m-a.x)+Math.abs(m-t.x)?v:m);p.push({x:l,y:ca},{x:l,y:ct})}
+ p.push({x:t.x,y:ct},{x:t.x,y:t.y});a.path=p}
+function result(a,txt,when){const r={t:fmt(when||new Date()),txt:txt||pick(a.res)};a.log.unshift(r);if(a.log.length>8)a.log.length=8;a.done++;a.flash=1.4;
+ feed.unshift({a,r,ts:Date.now()});if(feed.length>30)feed.length=30;renderFeed();if(a===sel)renderDetail()}
+function next(a){
+ if(a.state==='work'){if(!live)result(a);
+  if(Math.random()<(live?.25:.45)&&!(live&&a.liveUntil>now)){const s=pick(a.trips);a.dest=s;go(a,ST[s]);a.state='walk';a.bub=TRIP[s];a.status='Yendo: '+ST[s].label.toLowerCase()}
+  else{a.t=rnd(3,6);if(!live)a.bub=pick(a.work)}}
+ else if(a.state==='station'){go(a,a.seat);a.state='back';a.bub=null;a.status='Volviendo al escritorio'}}
+function arrive(a){
+ if(a.state==='walk'){a.state='station';a.t=rnd(2,3.5);a.face='up';a.status=TRIP[a.dest]}
+ else if(a.state==='back'){a.state='work';a.face='down';a.t=rnd(3,6);if(live){a.bub=null;a.status='Esperando trabajo'}else a.bub=pick(a.work)}}
+function upd(a,dt){
+ if(a.flash>0)a.flash-=dt;
+ if(live&&a.liveUntil&&now>a.liveUntil&&a.state==='work'){a.liveUntil=0;a.bub=null;a.status='Esperando trabajo'}
+ if(a.path.length){const p=a.path[0],dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy),s=34*dt;a.f+=dt;
+  if(d<=s){a.x=p.x;a.y=p.y;a.path.shift();if(!a.path.length)arrive(a)}
+  else{a.x+=dx/d*s;a.y+=dy/d*s;a.face=Math.abs(dy)>Math.abs(dx)?(dy<0?'up':'down'):(dx<0?'left':'right')}
+  return}
+ a.t-=dt;if(a.t<=0)next(a)}
+const stText=a=>a.state==='work'?(a.bub||a.status):a.status;
+
+/* dibujo */
+function chair(a){const {x,y}=a.seat;R(cx,'#33304f',x-6,y-16,12,10);R(cx,'#2a2742',x-6,y-7,12,3)}
+function desk(a){const {x,y}=a.desk;R(cx,'#6e4527',x,y+6,32,8);R(cx,'#9c6a40',x,y,32,6);R(cx,'#b07a4a',x,y,32,1);R(cx,'#4a2e1a',x+1,y+14,2,3);R(cx,'#4a2e1a',x+29,y+14,2,3);
+ R(cx,'#2a2a3a',x+2,y-8,13,9);R(cx,'#3a3a50',x+3,y-7,11,7);R(cx,'#2a2a3a',x+7,y+1,3,2);
+ if(a.state==='work'&&!a.path.length)R(cx,Math.floor(now*3)%2?a.shirt:'#8be9ff',x+8,y-4,2,2);
+ R(cx,'#f7f4ea',x+17,y+2,6,3);R(cx,'#f2efe6',x+25,y+1,3,3);R(cx,a.shirt,x+25,y+2,3,1)}
+function agent(a){const x=Math.round(a.x),y=Math.round(a.y),walk=a.path.length>0,ph=walk?Math.floor(a.f*8)%2:0,back=a.face==='up',dk=shade(a.shirt);
+ R(cx,'rgba(0,0,0,.25)',x-4,y-1,8,2);
+ R(cx,'#2d2b45',x-3,y-5-ph,2,5);R(cx,'#2d2b45',x+1,y-5-(walk?1-ph:0),2,5);
+ R(cx,a.shirt,x-4,y-11,8,6);
+ const typ=a.state==='work'&&!walk?Math.floor(now*10)%2:0;
+ R(cx,dk,x-5,y-10+typ,1,4);R(cx,dk,x+4,y-10+(a.state==='work'&&!walk?1-typ:0),1,4);
+ R(cx,a.skin,x-3,y-17,6,6);
+ if(back)R(cx,a.hair,x-3,y-18,6,6);
+ else{R(cx,a.hair,x-3,y-18,6,3);R(cx,a.hair,x-3,y-15,1,2);R(cx,a.hair,x+2,y-15,1,2);
+  if(a.face==='left')R(cx,'#1b1a2e',x-2,y-14,1,1);else if(a.face==='right')R(cx,'#1b1a2e',x+1,y-14,1,1);else{R(cx,'#1b1a2e',x-2,y-14,1,1);R(cx,'#1b1a2e',x+1,y-14,1,1)}}
+ if(a.flash>0){const k=Math.floor(now*8)%2;R(cx,'#6fdc8c',x-7,y-19-k,2,2);R(cx,'#6fdc8c',x+5,y-21+k,2,2);R(cx,'#b9ffcb',x-1,y-23,1,2)}}
+function draw(){cx.drawImage(bg,0,0);
+ const ents=[];AG.forEach(a=>ents.push({k:a.seat.y-.5,f:()=>chair(a)},{k:a.desk.y+14,f:()=>desk(a)},{k:a.y,f:()=>agent(a)}));
+ ents.sort((p,q)=>p.k-q.k).forEach(e=>e.f());
+ AG.forEach(a=>{a.tagEl.style.left=a.x/W*100+'%';a.tagEl.style.top=(a.y+3)/H*100+'%';a.tagEl.classList.toggle('sel',a===sel);
+  if(a.bub){a.bubEl.style.display='';if(a.bubEl.textContent!==a.bub)a.bubEl.textContent=a.bub;a.bubEl.style.left=a.x/W*100+'%';a.bubEl.style.top=(a.y-20)/H*100+'%'}
+  else a.bubEl.style.display='none'})}
+
+/* panel */
+listEl.innerHTML=AG.map(a=>`<button class="ag" data-id="${a.id}" aria-pressed="false"><i style="background:${a.shirt}"></i><span class="nm"><b>${a.name}</b> · ${a.role}<small id="s-${a.id}"></small></span><em id="c-${a.id}"></em></button>`).join('');
+listEl.addEventListener('click',e=>{const bt=e.target.closest('.ag');if(bt)select(AG.find(a=>a.id===bt.dataset.id))});
+function select(a){sel=a;listEl.querySelectorAll('.ag').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.id===a.id));renderDetail()}
+function renderDetail(){const a=sel;
+ det.innerHTML=`<div class="dh"><i style="background:${a.shirt}"></i><div><h2>${a.name}</h2><p>${a.role} · <span class="grp">${a.grp}</span></p></div></div>
+ <dl><dt>Qué hace</dt><dd>${a.flow}</dd><dt>Se activa</dt><dd>${a.trig}</dd><dt>Herramientas</dt><dd>${a.tools}</dd><dt>Ahora</dt><dd id="dnow"></dd><dt>Resultados</dt><dd class="big" id="dcount"></dd></dl>
+ <h3>Últimos resultados</h3><ol>${a.log.map(r=>`<li><time>${esc(r.t)}</time>${esc(r.txt)}</li>`).join('')}</ol>`;liveUI()}
+function renderFeed(){feedEl.innerHTML=feed.slice(0,12).map(f=>`<li><time>${esc(f.r.t)}</time><b style="color:${f.a.shirt}">${f.a.name}</b>${esc(f.r.txt)}</li>`).join('')}
+function liveUI(){AG.forEach(a=>{document.getElementById('s-'+a.id).textContent=stText(a);document.getElementById('c-'+a.id).textContent=a.done});
+ const n=document.getElementById('dnow'),c=document.getElementById('dcount');if(n&&sel){n.textContent=stText(sel);c.textContent=sel.done}}
+
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*W,ly=(e.clientY-r.top)/r.height*H;let best=null,bd=1e9;
+ AG.forEach(a=>{const inA=Math.abs(lx-a.x)<=9&&ly>=a.y-22&&ly<=a.y+6,inD=lx>=a.desk.x&&lx<=a.desk.x+32&&ly>=a.desk.y-8&&ly<=a.desk.y+16;
+  if(inA||inD){const d=Math.hypot(lx-a.x,ly-a.y+8);if(d<bd){bd=d;best=a}}});
+ if(best){select(best);if(innerWidth<980)det.scrollIntoView({block:'nearest'})}});
+pauseB.addEventListener('click',()=>{paused=!paused;pauseB.textContent=paused?'Seguir':'Pausar';pauseB.setAttribute('aria-pressed',paused)});
+speedB.addEventListener('click',()=>{spd=spd===1?2:spd===2?4:1;speedB.textContent='Velocidad ×'+spd});
+
+function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;
+ if(!paused){dt*=spd;now+=dt;AG.forEach(a=>upd(a,dt))}
+ draw();requestAnimationFrame(loop)}
+/* modo en vivo: lee los eventos de n8n */
+function apply(a,ev,quiet){const when=new Date(ev.hora),txt=String(ev.texto||'');
+ if(ev.estado==='trabajando'){if(!quiet){a.bub=txt;a.status=txt;a.liveUntil=now+20}return}
+ if(quiet){const r={t:fmt(when),txt};a.log.unshift(r);if(a.log.length>8)a.log.length=8;a.done++;feed.unshift({a,r,ts:+when})}
+ else{result(a,txt,when);a.bub='Listo: '+txt;a.liveUntil=now+8}}
+async function poll(){try{const res=await fetch(N8N+'?desde='+lastId,{cache:'no-store'});if(!res.ok)throw new Error(res.status);const d=await res.json();
+  if(!live){live=true;feed.length=0;AG.forEach(a=>{a.log=[];a.done=0;a.bub=null;a.status='Esperando trabajo'})}
+  noteEl.textContent='En vivo: conectado a tu n8n.';noteEl.classList.add('on');
+  const quiet=lastId===0;(d.eventos||[]).forEach(ev=>{lastId=Math.max(lastId,Number(ev.id)||0);const a=AG.find(x=>x.id===String(ev.agente));if(a)apply(a,ev,quiet)});
+  renderFeed();renderDetail()}
+ catch(e){if(live){noteEl.textContent='Se cortó la conexión con n8n. Reintentando…';noteEl.classList.remove('on')}}}
+select(AG[0]);renderFeed();setInterval(liveUI,300);requestAnimationFrame(loop);poll();setInterval(poll,5000);
+}
+</script>
+</body></html>
