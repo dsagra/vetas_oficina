@@ -1,0 +1,1053 @@
+{
+  "name": "Agente Leo - noticia diaria VETAS",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4985be8f-8bbc-46be-a752-850bbcfa0f34",
+      "name": "Probar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "27e952ed-3234-4420-bb9f-1da649056bb0",
+      "name": "Todos los días a las 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { agente: 'leo', estado: 'trabajando', texto: 'Buscando la noticia del día' } }];"
+      },
+      "id": "89e0232c-5ab2-4a2b-945c-c7ac08c17f1e",
+      "name": "Aviso inicio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/vetas-evento",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agente: $json.agente, estado: $json.estado, texto: $json.texto }) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "606cb813-f7cf-4423-a537-4b8beefbed0b",
+      "name": "Avisar: trabajando",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ⚙️ CONFIGURACIÓN DE LEO (noticia diaria de VETAS)\n// Mientras PRUEBA sea true, Leo hace todo (busca, escribe, genera y sube la imagen, guarda el payload)\n// pero NO publica en vetas.com. Cuando la primera noticia te guste, cambialo a false.\nconst PRUEBA = true;\n\nconst MODELO_TEXTO = 'gemini-3.6-flash';         // el mismo modelo que usa Juli\nconst MODELO_IMAGEN = 'gemini-3.1-flash-image';  // Nano Banana 2, genera la imagen\nconst MIN_PALABRAS = 700;                        // mínimo por idioma\nconst FORMATO = 'html';                          // 'html' (<p>) o 'texto' (párrafos separados por línea en blanco)\nconst INCLUIR_FUENTE = true;                     // agrega \"Fuente: <medio>\" al final de cada idioma\n\nconst ENDPOINT = 'https://www.vetas.com/api/clients/vetas_bridge.cgi';\nconst CARPETA_FTP = '/public_html/descarga';\nconst URL_IMAGENES = 'https://www.vetas.com/descarga/';\n// Carpeta donde n8n guarda una copia de cada payload. En n8n con Docker suele ser /home/node/.n8n-files\nconst CARPETA_PAYLOADS = '/home/node/.n8n-files/vetas-noticias';\n\nconst TEMAS = [\n  'sustentabilidad y medio ambiente',\n  'construcción en madera',\n  'diseño y tendencias',\n  'tecnología y maquinaria',\n  'herrajes y componentes',\n  'industria y negocios',\n  'innovación y materiales',\n  'procesos productivos',\n  'formación y mano de obra',\n];\n\n// Memoria de Leo: qué tema toca y qué fuentes ya usó (solo se guarda en las ejecuciones automáticas)\nconst s = $getWorkflowStaticData('global');\ns.temaIdx = s.temaIdx || 0;\ns.usadas = s.usadas || [];\nconst tema = TEMAS[s.temaIdx % TEMAS.length];\n\nconst hoy = new Date();\nconst iso = d => d.toISOString().slice(0, 10);\nconst desde = new Date(hoy.getTime() - 30 * 864e5);\n\nconst prompt = `Sos el editor de VETAS, la revista de la industria de la madera y el mueble de América Latina (desde 1980).\nHoy es ${iso(hoy)}. Buscá en la web UNA noticia real sobre el tema \"${tema}\" aplicado al sector forestal, maderero o del mueble,\npublicada entre ${iso(desde)} y ${iso(hoy)} (últimos 30 días).\n\nPreferí medios especializados del sector, medios de negocios o técnicos, organismos, universidades o asociaciones; en español, inglés o portugués.\nEvitá notas promocionales o de lanzamiento de un producto de una sola empresa. Si la mejor fuente es corporativa, igual servirá, pero marcala.\nNo uses ninguna de estas URLs ya publicadas:\n${s.usadas.slice(-40).join('\\n') || '(ninguna todavía)'}\n\nRespondé SOLO con un JSON válido, sin texto antes ni después, con esta forma:\n{\"titulo\":\"título original de la fuente\",\"medio\":\"nombre del medio\",\"url\":\"URL directa del artículo original (no un link de Google)\",\"fecha\":\"YYYY-MM-DD\",\"idioma\":\"es|en|pt\",\"es_corporativa\":true,\"resumen\":\"resumen fiel de 150 a 250 palabras en español\",\"datos_clave\":[\"dato o cifra concreta de la fuente\", \"...\"]}`;\n\nreturn [{ json: { PRUEBA, MODELO_TEXTO, MODELO_IMAGEN, MIN_PALABRAS, FORMATO, INCLUIR_FUENTE, ENDPOINT, CARPETA_FTP, URL_IMAGENES, CARPETA_PAYLOADS, tema, temaIdx: s.temaIdx, hoy: iso(hoy), desde: iso(desde), prompt } }];\n"
+      },
+      "id": "ec931138-8229-4fcd-b3a1-aeae4c0a3673",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ `https://generativelanguage.googleapis.com/v1beta/models/${$json.MODELO_TEXTO}:generateContent` }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3 } }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "a5b72037-26ff-48e4-a8d3-33f1b65184f8",
+      "name": "Gemini: buscar fuente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lee la noticia que encontró Gemini y revisa que sirva\nconst cfg = $('Configuración').first().json;\nconst r = $input.first().json;\nif (r.error) throw new Error('Gemini respondió con error: ' + JSON.stringify(r.error).slice(0, 300));\nconst txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';\nconst m = txt.match(/\\{[\\s\\S]*\\}/);\nif (!m) throw new Error('Gemini no devolvió una fuente: ' + txt.slice(0, 300));\nlet f;\ntry { f = JSON.parse(m[0]); } catch (e) { throw new Error('No pude leer la fuente: ' + m[0].slice(0, 300)); }\nfor (const k of ['titulo', 'medio', 'url', 'fecha', 'resumen']) if (!f[k]) throw new Error('A la fuente le falta: ' + k);\nif (!/^https?:\\/\\//.test(f.url) || /vertexaisearch|google\\.com\\/url/.test(f.url)) throw new Error('La URL de la fuente no es directa: ' + f.url);\nconst fecha = new Date(f.fecha + 'T12:00:00Z');\nif (isNaN(fecha)) throw new Error('Fecha inválida en la fuente: ' + f.fecha);\nif (f.fecha < cfg.desde || f.fecha > cfg.hoy) throw new Error(`La fuente es del ${f.fecha}, fuera de los últimos 30 días (desde ${cfg.desde}). Volvé a ejecutar.`);\nconst s = $getWorkflowStaticData('global');\nif ((s.usadas || []).includes(f.url)) throw new Error('Esa fuente ya se usó: ' + f.url);\nreturn [{ json: { ...f, datos_clave: Array.isArray(f.datos_clave) ? f.datos_clave : [] } }];\n"
+      },
+      "id": "a891ba35-926c-4b49-be71-ce8b21407ff9",
+      "name": "Leer fuente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 10
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "32b2ca6d-7ef1-48d5-9363-d5b571b488fd",
+      "name": "Verificar fuente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Confirma que la URL de la fuente existe de verdad\nconst f = $('Leer fuente').first().json;\nconst r = $input.first().json;\nconst st = Number(r.statusCode || 0);\n// 403/429: el sitio existe pero bloquea robots; se acepta\nif (!(st >= 200 && st < 400) && st !== 403 && st !== 429) {\n  throw new Error(`La fuente no abre (HTTP ${st || 'sin respuesta'}): ${f.url}. Puede ser una URL inventada; volvé a ejecutar.`);\n}\nconst cfg = $('Configuración').first().json;\nconst prompt = `Sos redactor senior de VETAS, la revista líder de la industria de la madera y el mueble de América Latina.\nEscribí una NOTICIA ORIGINAL sobre el tema \"${cfg.tema}\", a partir de esta fuente real:\n\nTítulo de la fuente: ${f.titulo}\nMedio: ${f.medio}\nFecha: ${f.fecha}\nURL: ${f.url}\nEs corporativa: ${f.es_corporativa ? 'sí' : 'no'}\nResumen: ${f.resumen}\nDatos clave: ${(f.datos_clave || []).join(' | ')}\n\nReglas:\n- Texto original: no copies frases de la fuente. No inventes cifras, nombres, citas ni declaraciones que no estén en la fuente; si das contexto general del sector, que sea conocimiento general y prudente.\n- Enfoque de industria, no promocional. No centres la nota en una empresa ni en sus productos; si la fuente es corporativa, contá el tema desde lo que significa para el sector (nombrá a la empresa como mucho una vez, como origen del dato).\n- Tono periodístico técnico, claro, para fabricantes, aserraderos, carpinterías, proveedores y profesionales del sector en Latinoamérica.\n- Estructura de cada idioma: 1) introducción con gancho (sin subtítulo), 2) desarrollo técnico, 3) impacto en la industria, 4) tendencias y futuro, 5) cierre editorial. Las secciones 2 a 5 llevan un subtítulo propio y atractivo (no uses las palabras \"Introducción\", \"Desarrollo\", \"Conclusión\").\n- Extensión: CADA idioma entre 900 y 1200 palabras en total (nunca menos de ${cfg.MIN_PALABRAS}). Párrafos de 60 a 120 palabras.\n- Español neutro rioplatense moderado (sin voseo), inglés internacional y portugués de Brasil. Las tres versiones dicen lo mismo, adaptadas con naturalidad, no traducción literal.\n- Título: máximo 110 caracteres, informativo. Copete: 1 o 2 oraciones, 25 a 55 palabras.\n- prompt_imagen: en inglés, describe una fotografía editorial realista para ilustrar la nota (escena del sector, luz natural, composición 16:9). Sin textos, letras, logos, marcas ni personas reconocibles.\n- slug: 3 a 6 palabras en español, minúsculas, separadas por guiones, sin tildes.\n\nRespondé SOLO con JSON válido con esta forma:\n{\"slug\":\"...\",\"prompt_imagen\":\"...\",\n \"es\":{\"titulo\":\"...\",\"copete\":\"...\",\"secciones\":[{\"subtitulo\":\"\",\"parrafos\":[\"...\"]},{\"subtitulo\":\"...\",\"parrafos\":[\"...\"]}]},\n \"en\":{...igual...},\n \"br\":{...igual...}}`;\nreturn [{ json: { ...f, prompt, statusFuente: st } }];\n"
+      },
+      "id": "e7c2937a-65d1-48c4-8973-73ef5bc34113",
+      "name": "Fuente ok",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ `https://generativelanguage.googleapis.com/v1beta/models/${$('Configuración').first().json.MODELO_TEXTO}:generateContent` }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: 32000 } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "71c26113-abe3-44ec-802d-f7d401df39ce",
+      "name": "Gemini: redactar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lee la nota, arma el texto final de cada idioma y cuenta palabras\nconst cfg = $('Configuración').first().json;\nconst r = $input.first().json;\nif (r.error) throw new Error('Gemini respondió con error: ' + JSON.stringify(r.error).slice(0, 300));\nconst txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';\nlet n;\ntry { n = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch (e) { throw new Error('No pude leer la nota de Gemini: ' + txt.slice(0, 300)); }\nconst fuente = $('Fuente ok').first().json;\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\nconst FUENTE = { es: 'Fuente', en: 'Source', br: 'Fonte' };\nconst out = { slug: n.slug || '', prompt_imagen: n.prompt_imagen || '', idiomas: {}, palabras: {}, cortos: [] };\nfor (const k of ['es', 'en', 'br']) {\n  const v = n[k] || {};\n  const secs = Array.isArray(v.secciones) ? v.secciones : [];\n  if (!v.titulo || !v.copete || !secs.length) throw new Error(`La versión \"${k}\" vino incompleta`);\n  let cuerpo;\n  if (cfg.FORMATO === 'html') {\n    cuerpo = secs.map(sc => (sc.subtitulo ? `<p><strong>${esc(sc.subtitulo)}</strong></p>\\n` : '') + (sc.parrafos || []).map(p => `<p>${esc(p)}</p>`).join('\\n')).join('\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n<p><em>${FUENTE[k]}: ${esc(fuente.medio)}</em></p>`;\n  } else {\n    cuerpo = secs.map(sc => (sc.subtitulo ? sc.subtitulo + '\\n\\n' : '') + (sc.parrafos || []).join('\\n\\n')).join('\\n\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n\\n${FUENTE[k]}: ${fuente.medio}`;\n  }\n  out.idiomas[k] = { titulo: String(v.titulo).trim(), copete: String(v.copete).trim(), news: cuerpo, secciones: secs };\n  out.palabras[k] = contar(cuerpo);\n  if (out.palabras[k] < cfg.MIN_PALABRAS) out.cortos.push(k);\n}\nout.ok = out.cortos.length === 0;\nreturn [{ json: out }];\n"
+      },
+      "id": "296e2a57-4f79-44ed-89e8-36b6e4e98a25",
+      "name": "Leer nota",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1ff0948-8a65-4693-8201-2bb5aee0a140",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "40f13ef6-6fc8-402e-8fab-025c8364492a",
+      "name": "¿Largo suficiente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Si algún idioma quedó corto, le pide a Gemini que lo amplíe (una sola vez)\nconst cfg = $('Configuración').first().json;\nconst n = $input.first().json;\nconst original = {};\nfor (const k of ['es', 'en', 'br']) original[k] = { titulo: n.idiomas[k].titulo, copete: n.idiomas[k].copete, secciones: n.idiomas[k].secciones };\nconst prompt = `Esta noticia de VETAS quedó corta en: ${n.cortos.join(', ')} (palabras actuales: ${JSON.stringify(n.palabras)}).\nAmpliá esas versiones hasta 900-1200 palabras cada una (nunca menos de ${cfg.MIN_PALABRAS}), profundizando el desarrollo técnico, el impacto en la industria y las tendencias, sin inventar cifras, nombres ni citas, y sin enfoque promocional. Mantené la misma estructura y los mismos subtítulos o mejoralos. Las versiones que ya están bien dejalas igual.\nDevolvé SOLO el JSON completo con la misma forma, incluyendo \"slug\" y \"prompt_imagen\":\n${JSON.stringify({ slug: n.slug, prompt_imagen: n.prompt_imagen, ...original })}`;\nreturn [{ json: { prompt } }];\n"
+      },
+      "id": "a9ffd8f1-596f-4f25-b20b-98e3cf725f15",
+      "name": "Preparar ampliación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ `https://generativelanguage.googleapis.com/v1beta/models/${$('Configuración').first().json.MODELO_TEXTO}:generateContent` }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.6, maxOutputTokens: 32000 } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "64721680-8d9b-4f52-a2b5-4145d48bebe9",
+      "name": "Gemini: ampliar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lee la nota, arma el texto final de cada idioma y cuenta palabras\nconst cfg = $('Configuración').first().json;\nconst r = $input.first().json;\nif (r.error) throw new Error('Gemini respondió con error: ' + JSON.stringify(r.error).slice(0, 300));\nconst txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';\nlet n;\ntry { n = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch (e) { throw new Error('No pude leer la nota de Gemini: ' + txt.slice(0, 300)); }\nconst fuente = $('Fuente ok').first().json;\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\nconst FUENTE = { es: 'Fuente', en: 'Source', br: 'Fonte' };\nconst out = { slug: n.slug || '', prompt_imagen: n.prompt_imagen || '', idiomas: {}, palabras: {}, cortos: [] };\nfor (const k of ['es', 'en', 'br']) {\n  const v = n[k] || {};\n  const secs = Array.isArray(v.secciones) ? v.secciones : [];\n  if (!v.titulo || !v.copete || !secs.length) throw new Error(`La versión \"${k}\" vino incompleta`);\n  let cuerpo;\n  if (cfg.FORMATO === 'html') {\n    cuerpo = secs.map(sc => (sc.subtitulo ? `<p><strong>${esc(sc.subtitulo)}</strong></p>\\n` : '') + (sc.parrafos || []).map(p => `<p>${esc(p)}</p>`).join('\\n')).join('\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n<p><em>${FUENTE[k]}: ${esc(fuente.medio)}</em></p>`;\n  } else {\n    cuerpo = secs.map(sc => (sc.subtitulo ? sc.subtitulo + '\\n\\n' : '') + (sc.parrafos || []).join('\\n\\n')).join('\\n\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n\\n${FUENTE[k]}: ${fuente.medio}`;\n  }\n  out.idiomas[k] = { titulo: String(v.titulo).trim(), copete: String(v.copete).trim(), news: cuerpo, secciones: secs };\n  out.palabras[k] = contar(cuerpo);\n  if (out.palabras[k] < cfg.MIN_PALABRAS) out.cortos.push(k);\n}\nout.ok = out.cortos.length === 0;\nreturn [{ json: out }];\n"
+      },
+      "id": "f740e11e-86ac-4a83-8c41-69938535f135",
+      "name": "Leer ampliación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta la nota final (venga directo o ampliada) y prepara la imagen y el nombre del archivo\nconst cfg = $('Configuración').first().json;\nconst n = $input.first().json;\nif (!n.ok) throw new Error(`La nota sigue corta después de ampliarla: ${JSON.stringify(n.palabras)} (mínimo ${cfg.MIN_PALABRAS}). Volvé a ejecutar.`);\nconst limpiar = s => String(s).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\nconst base = limpiar(n.slug || n.idiomas.es.titulo).split('-').slice(0, 8).join('-').slice(0, 60).replace(/-+$/, '') || 'noticia';\nconst rnd = Math.random().toString(36).slice(2, 6);\nconst archivo = `vetas-${cfg.hoy}-${base}-${rnd}.jpg`;\nconst promptImagen = `${n.prompt_imagen || 'Editorial photograph of the wood and furniture industry'}.\nStyle: realistic editorial photography for a trade magazine about the wood and furniture industry, natural light, high detail, 16:9 landscape.\nStrictly no text, no letters, no numbers, no logos, no brand names, no watermarks, no recognizable faces.`;\nreturn [{ json: { ...n, archivo, imageUrl: cfg.URL_IMAGENES + archivo, promptImagen } }];\n"
+      },
+      "id": "40d01e4c-be6b-4096-9eda-e652c5573ed8",
+      "name": "Preparar imagen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ `https://generativelanguage.googleapis.com/v1beta/models/${$('Configuración').first().json.MODELO_IMAGEN}:generateContent` }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.promptImagen }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '16:9' } } }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "96c249c7-b621-4982-91fd-ec5dc877b57a",
+      "name": "Gemini: imagen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Saca la imagen que devolvió Gemini (viene en base64)\nconst r = $input.first().json;\nif (r.error) throw new Error('Gemini (imagen) respondió con error: ' + JSON.stringify(r.error).slice(0, 300));\nconst parts = (((r.candidates || [])[0] || {}).content || {}).parts || [];\nconst img = parts.find(p => (p.inlineData || p.inline_data) && String((p.inlineData || p.inline_data).mimeType || (p.inlineData || p.inline_data).mime_type || '').startsWith('image/'));\nif (!img) throw new Error('Gemini no devolvió ninguna imagen. Respuesta: ' + JSON.stringify(parts).slice(0, 300));\nconst d = img.inlineData || img.inline_data;\nconst nota = $('Preparar imagen').first().json;\nreturn [{ json: { imagenBase64: d.data, mime: d.mimeType || d.mime_type, archivo: nota.archivo } }];\n"
+      },
+      "id": "0fec87d5-0c2e-4b41-a63f-d10e8fc87903",
+      "name": "Leer imagen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "imagenBase64",
+        "options": {
+          "fileName": "imagen-original",
+          "mimeType": "={{ $json.mime }}"
+        }
+      },
+      "id": "1878afcb-aa74-4407-a5c0-1275b0e63223",
+      "name": "Pasar a archivo",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3840,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": 1600,
+        "height": 900,
+        "resizeOption": "onlyIfLarger",
+        "options": {
+          "format": "jpeg",
+          "quality": 85,
+          "fileName": "={{ $('Preparar imagen').first().json.archivo }}"
+        }
+      },
+      "id": "e17aaae0-d32a-4c1b-92b6-bcb48fd09c3d",
+      "name": "Convertir a JPG",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        4080,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "path": "={{ $('Configuración').first().json.CARPETA_FTP + '/' + $('Preparar imagen').first().json.archivo }}",
+        "binaryData": true,
+        "binaryPropertyName": "data"
+      },
+      "id": "91bd62e6-10b6-4a2a-aa7e-052917726139",
+      "name": "Subir por FTP",
+      "type": "n8n-nodes-base.ftp",
+      "typeVersion": 1,
+      "position": [
+        4320,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "54bfdad4-431c-49f9-b9cd-17d83a353e1b",
+      "name": "Esperar 5 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4560,
+        100
+      ],
+      "webhookId": "353a225c-0b69-4048-8e36-95552982c5ee"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Preparar imagen').first().json.imageUrl }}",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 10
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "abc4bc8b-3a76-4e5f-8a95-d61a32abfe6d",
+      "name": "Verificar imagen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4800,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Revisa que la imagen esté online y arma el JSON exacto para VETAS, validando todo antes de enviar\nconst cfg = $('Configuración').first().json;\nconst nota = $('Preparar imagen').first().json;\nconst r = $input.first().json;\nconst st = Number(r.statusCode || 0);\nconst headers = Object.fromEntries(Object.entries(r.headers || {}).map(([k, v]) => [k.toLowerCase(), String(v)]));\nconst ct = (headers['content-type'] || '').toLowerCase();\nif (st !== 200) throw new Error(`La imagen no está online: ${nota.imageUrl} respondió HTTP ${st || 'sin respuesta'}`);\nif (!ct.startsWith('image/jpeg')) throw new Error(`La imagen responde con Content-Type \"${ct}\" y debería ser image/jpeg: ${nota.imageUrl}`);\n\nconst I = nota.idiomas;\nconst payload = {\n  titulo: I.es.titulo, copete: I.es.copete, news: I.es.news,\n  titulo_en: I.en.titulo, copete_en: I.en.copete, news_en: I.en.news,\n  titulo_br: I.br.titulo, copete_br: I.br.copete, news_br: I.br.news,\n  image_url: nota.imageUrl,\n};\n// Validaciones del schema\nconst CAMPOS = ['titulo', 'copete', 'news', 'titulo_en', 'copete_en', 'news_en', 'titulo_br', 'copete_br', 'news_br', 'image_url'];\nconst errores = [];\nconst claves = Object.keys(payload);\nif (claves.length !== CAMPOS.length || CAMPOS.some(c => !claves.includes(c))) errores.push('Los campos no son exactamente los 10 pedidos');\nfor (const c of CAMPOS) if (typeof payload[c] !== 'string' || !payload[c].trim()) errores.push(`\"${c}\" está vacío o no es texto`);\nconst contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\nfor (const c of ['news', 'news_en', 'news_br']) { const p = contar(payload[c]); if (p < cfg.MIN_PALABRAS) errores.push(`\"${c}\" tiene ${p} palabras (mínimo ${cfg.MIN_PALABRAS})`); }\nfor (const c of ['titulo', 'titulo_en', 'titulo_br']) if (payload[c].length > 160) errores.push(`\"${c}\" es demasiado largo`);\nfor (const c of ['copete', 'copete_en', 'copete_br']) { const p = contar(payload[c]); if (p < 12 || p > 90) errores.push(`\"${c}\" tiene ${p} palabras`); }\nif (!/^https:\\/\\/www\\.vetas\\.com\\/descarga\\/[a-z0-9-]+\\.jpg$/.test(payload.image_url)) errores.push('image_url no tiene el formato https://www.vetas.com/descarga/<archivo>.jpg');\nconst texto = JSON.stringify(payload);\ntry { const back = JSON.parse(texto); if (JSON.stringify(back) !== texto) errores.push('El JSON no se reconstruye igual'); } catch (e) { errores.push('JSON inválido: ' + e.message); }\nif (errores.length) throw new Error('Payload inválido, no se envía:\\n- ' + errores.join('\\n- '));\n\nconst archivoPayload = `${cfg.CARPETA_PAYLOADS}/${nota.archivo.replace(/\\.jpg$/, '')}.json`;\nreturn [{ json: {\n  payloadTexto: texto, payloadBase64: Buffer.from(JSON.stringify(payload, null, 2)).toString('base64'),\n  archivoPayload, prueba: cfg.PRUEBA, palabras: { es: contar(payload.news), en: contar(payload.news_en), br: contar(payload.news_br) },\n  imagenContentType: ct,\n} }];\n"
+      },
+      "id": "659c5917-d7a9-43c3-8828-b4571d944945",
+      "name": "Armar payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5040,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "payloadBase64",
+        "options": {
+          "fileName": "payload.json",
+          "mimeType": "application/json"
+        }
+      },
+      "id": "dc4988c3-bd28-4217-a844-bfcc16c03ea5",
+      "name": "Payload a archivo",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5280,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Armar payload').first().json.archivoPayload }}",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "2d93aef2-1b00-4788-a316-22d88b6d5306",
+      "name": "Guardar payload",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        5520,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "e1b056e4-344e-4fd3-96ba-271f9c959b6d",
+              "leftValue": "={{ $('Configuración').first().json.PRUEBA }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b3ae375b-ef06-41c7-936f-82017ce3a4a5",
+      "name": "¿Modo prueba?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        5760,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.ENDPOINT }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Armar payload').first().json.payloadTexto }}",
+        "options": {
+          "timeout": 90000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 10
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "d1ab8961-85e3-4566-9947-9ad20cf5d17c",
+      "name": "Publicar en VETAS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6000,
+        220
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "6dc374da-949c-488a-8576-a2fc15acb846",
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 500
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3c47d11c-5e3f-4f59-8a92-97d67a4c4d87",
+      "name": "¿Error 500?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        6240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.ENDPOINT }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Armar payload').first().json.payloadTexto }}",
+        "options": {
+          "timeout": 90000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 10
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "7b9dec68-d8fa-47fb-a2c5-be28a13dfcf8",
+      "name": "Reintentar publicación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6480,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reporte final: tema, imagen, payload y respuesta de VETAS\nconst cfg = $('Configuración').first().json;\nconst nota = $('Preparar imagen').first().json;\nconst fuente = $('Fuente ok').first().json;\nconst p = $('Armar payload').first().json;\nconst ran = name => { try { return $(name).isExecuted; } catch (e) { return false; } };\nlet respuesta = null, reintento = false;\nif (!cfg.PRUEBA) {\n  const nodo = ran('Reintentar publicación') ? 'Reintentar publicación' : 'Publicar en VETAS';\n  reintento = nodo === 'Reintentar publicación';\n  const r = $(nodo).first().json;\n  const body = typeof r.body === 'string' ? r.body : JSON.stringify(r.body ?? r);\n  respuesta = { status: Number(r.statusCode || 0), cuerpo: String(body).slice(0, 1500) };\n}\nlet guardado = '';\ntry { const g = $('Guardar payload').first().json; if (g && g.error) guardado = ' (no se pudo guardar: ' + String(g.error.message || g.error).slice(0, 150) + ')'; } catch (e) {}\nconst publicada = !cfg.PRUEBA && respuesta.status >= 200 && respuesta.status < 300;\nif (publicada) {\n  // Recién ahora avanza al tema siguiente y recuerda la fuente\n  const s = $getWorkflowStaticData('global');\n  s.temaIdx = (s.temaIdx || 0) + 1;\n  s.usadas = [...(s.usadas || []), fuente.url].slice(-200);\n}\nconst reporte = {\n  modo: cfg.PRUEBA ? 'PRUEBA (no se publicó)' : (publicada ? 'Publicada' : 'Error al publicar'),\n  tema: cfg.tema,\n  titulo: nota.idiomas.es.titulo,\n  fuente: `${fuente.medio} (${fuente.fecha}) ${fuente.url}`,\n  palabras: p.palabras,\n  imagen_url: nota.imageUrl,\n  archivo_payload: p.archivoPayload + guardado,\n  respuesta_vetas: respuesta ? `HTTP ${respuesta.status}${reintento ? ' (después de reintentar por 500)' : ''}: ${respuesta.cuerpo}` : 'No se envió (modo prueba)',\n};\nconst texto = cfg.PRUEBA\n  ? `Prueba lista (${cfg.tema}): ${nota.idiomas.es.titulo}`\n  : publicada ? `Publicada (${cfg.tema}): ${nota.idiomas.es.titulo}` : `Error al publicar: HTTP ${respuesta.status}`;\nreturn [{ json: { reporte, ok: cfg.PRUEBA || publicada, agente: 'leo', estado: 'listo', texto: texto.slice(0, 190) } }];\n"
+      },
+      "id": "67be6dff-04f2-4740-bd28-7de428a63b10",
+      "name": "Reporte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/vetas-evento",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agente: $json.agente, estado: $json.estado, texto: $json.texto }) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "404b4535-1f50-423f-803e-b2d3ec5aae84",
+      "name": "Avisar: resultado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6960,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Si la publicación falló, marca la ejecución como error para que la veas en n8n\nconst r = $('Reporte').first().json;\nif (!r.ok) throw new Error('No se publicó: ' + r.reporte.respuesta_vetas);\nreturn [{ json: r.reporte }];"
+      },
+      "id": "72cc0dfd-f887-429f-b2b4-d5404734b5d6",
+      "name": "Terminar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7200,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Probar": {
+      "main": [
+        [
+          {
+            "node": "Aviso inicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todos los días a las 8": {
+      "main": [
+        [
+          {
+            "node": "Aviso inicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso inicio": {
+      "main": [
+        [
+          {
+            "node": "Avisar: trabajando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: trabajando": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Gemini: buscar fuente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: buscar fuente": {
+      "main": [
+        [
+          {
+            "node": "Leer fuente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer fuente": {
+      "main": [
+        [
+          {
+            "node": "Verificar fuente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar fuente": {
+      "main": [
+        [
+          {
+            "node": "Fuente ok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fuente ok": {
+      "main": [
+        [
+          {
+            "node": "Gemini: redactar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: redactar": {
+      "main": [
+        [
+          {
+            "node": "Leer nota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer nota": {
+      "main": [
+        [
+          {
+            "node": "¿Largo suficiente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar ampliación": {
+      "main": [
+        [
+          {
+            "node": "Gemini: ampliar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: ampliar": {
+      "main": [
+        [
+          {
+            "node": "Leer ampliación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer ampliación": {
+      "main": [
+        [
+          {
+            "node": "Preparar imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar imagen": {
+      "main": [
+        [
+          {
+            "node": "Gemini: imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: imagen": {
+      "main": [
+        [
+          {
+            "node": "Leer imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer imagen": {
+      "main": [
+        [
+          {
+            "node": "Pasar a archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pasar a archivo": {
+      "main": [
+        [
+          {
+            "node": "Convertir a JPG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convertir a JPG": {
+      "main": [
+        [
+          {
+            "node": "Subir por FTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir por FTP": {
+      "main": [
+        [
+          {
+            "node": "Esperar 5 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 5 s": {
+      "main": [
+        [
+          {
+            "node": "Verificar imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar imagen": {
+      "main": [
+        [
+          {
+            "node": "Armar payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar payload": {
+      "main": [
+        [
+          {
+            "node": "Payload a archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload a archivo": {
+      "main": [
+        [
+          {
+            "node": "Guardar payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar payload": {
+      "main": [
+        [
+          {
+            "node": "¿Modo prueba?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar en VETAS": {
+      "main": [
+        [
+          {
+            "node": "¿Error 500?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reintentar publicación": {
+      "main": [
+        [
+          {
+            "node": "Reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reporte": {
+      "main": [
+        [
+          {
+            "node": "Avisar: resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: resultado": {
+      "main": [
+        [
+          {
+            "node": "Terminar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Largo suficiente?": {
+      "main": [
+        [
+          {
+            "node": "Preparar imagen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar ampliación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Modo prueba?": {
+      "main": [
+        [
+          {
+            "node": "Reporte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Publicar en VETAS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Error 500?": {
+      "main": [
+        [
+          {
+            "node": "Reintentar publicación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
