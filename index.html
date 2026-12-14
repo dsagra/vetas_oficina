@@ -4,61 +4,71 @@
 <link rel="icon" href="https://www.vetas.com/images/vetaslogo.png">
 <meta name="claude:search" content="Oficina virtual en pixel art de VETAS, la revista de la industria de la madera y el mueble, donde agentes de IA venden publicidad, siguen respuestas, buscan proveedores, escriben noticias, arman el newsletter y siguen las ferias. Tocás un personaje para ver su tarea, cómo se activa, sus herramientas y sus últimos resultados. Parecido a AI Town.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,700;0,800;1,900&family=Source+Sans+3:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1b140e;--panel:#2a1f16;--line:#4d3826;--ink:#fbf3e8;--mut:#cfbba3;--acc:#f2b04a;--pink:#9fd07a;--brand:#2f4a3a;--ok:#8fe0a6}
+:root{color-scheme:light;--bg:#f1f3ee;--panel:#fff;--line:#dfe5d8;--ink:#1c2a20;--mut:#5b6a5e;--acc:#4f9a32;--pink:#7a4b35;--brand:#5aa83a;--ok:#3d8a2a;--dk:#182b20}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Crimson Pro",Georgia,serif;font-weight:800;line-height:1.05;margin:0}
 button{font:inherit;color:inherit}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-header{max-width:1240px;margin:0 auto;padding:20px 16px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(32px,5vw,48px);color:var(--acc)}
-.brand{display:flex;gap:14px;align-items:center}.brand img{height:60px;width:auto;max-width:180px;object-fit:contain;flex:none;background:#fff;padding:8px 12px;border-radius:8px;box-shadow:0 0 0 3px var(--acc)}
-header small{display:block;font:700 13px "Baloo 2",sans-serif;letter-spacing:.02em;color:var(--pink)}
-header p{margin:6px 0 0;color:var(--mut)}
+.top{background:linear-gradient(90deg,#4f9a32,#7cc04a);color:#fff}
+header{max-width:1240px;margin:0 auto;padding:18px 16px 16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);color:#fff}
+.brand{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.logo{flex:none;display:grid;place-items:center;background:#5aa83a;border:2px solid rgba(255,255,255,.6);border-radius:8px;padding:6px 12px;line-height:1}
+.logo b{font:italic 900 34px "Crimson Pro",Georgia,serif;color:#7a4b35;background:repeating-linear-gradient(90deg,#7a4b35 0 3px,#e8c9a8 3px 4px);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.04em}
+.logo span{display:block;margin-top:3px;background:#7a4b35;color:#e8c9a8;font:600 10px "Source Sans 3",sans-serif;padding:1px 6px}
+header small{display:block;font:700 14px "Source Sans 3",sans-serif;color:#eaf6df}
+header p{margin:6px 0 0;color:#f4fbef}
 .ctl{display:flex;gap:8px}
-.ctl button{min-height:44px;padding:0 16px;background:var(--panel);border:2px solid var(--line);border-radius:6px;cursor:pointer;font-family:"Baloo 2",sans-serif;font-weight:700;font-size:16px}
-.ctl button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ctl button{min-height:44px;padding:0 16px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.7);border-radius:8px;cursor:pointer;font:700 16px "Source Sans 3",sans-serif;color:#fff}
+.ctl button[aria-pressed=true]{background:#fff;color:var(--dk)}
+.secs{max-width:1240px;margin:0 auto;padding:0 16px 14px;display:flex;flex-wrap:wrap;gap:8px}
+.secs span{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.secs b{font-weight:700}
 </style>
+<div class="top">
 <header>
-  <div class="brand"><img src="https://www.vetas.com/images/vetaslogo.png" alt="Logo de VETAS" height="60" onerror="this.remove()"><div><small>Revista de la industria de la madera y el mueble</small><h1>La oficina de VETAS</h1><p>Mirá al equipo trabajar. Tocá un personaje para ver qué hace.</p></div></div>
+  <div class="brand"><div class="logo" aria-label="VETAS, el mundo de la madera y el mueble"><b>VETAS</b><span>El mundo de la madera y el mueble</span></div><div><small>Desde 1980, el medio de la industria forestal, maderera y del mueble</small><h1>La oficina de VETAS</h1><p>Mirá al equipo trabajar. Tocá un personaje para ver qué hace.</p></div></div>
   <div class="ctl"><button id="pause" aria-pressed="false">Pausar</button><button id="speed">Velocidad ×1</button></div>
 </header>
+<div class="secs"><span><b>Revista</b> N°531</span><span><b>Guía</b> N°523</span><span>Noticias</span><span>Ferias</span><span>Panel de anunciantes</span><span>Newsletter</span></div>
+</div>
 
 <style>
-main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 32px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 360px}}
 .wrap{align-self:start}
-.stage{position:relative;border:4px solid var(--acc);border-radius:10px;overflow:hidden;background:#1b140e}
+.stage{position:relative;border:4px solid var(--dk);border-radius:12px;overflow:hidden;background:#1b140e;box-shadow:0 6px 18px rgba(24,43,32,.18)}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
 .ov{position:absolute;inset:0;pointer-events:none}
-.bub{position:absolute;transform:translate(-50%,-100%);background:#fffdf5;color:#1b1a2e;font:700 12px/1.25 Nunito,sans-serif;padding:4px 7px;border-radius:6px;border:2px solid #1b1a2e;white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fffdf5;color:#1b1a2e;font:700 12px/1.25 "Source Sans 3",sans-serif;padding:4px 7px;border-radius:6px;border:2px solid #1b1a2e;white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis}
 .tag{position:absolute;transform:translate(-50%,0);font:500 12px "Pixelify Sans",sans-serif;color:#fff;background:rgba(12,11,26,.78);padding:1px 6px;border-radius:3px;white-space:nowrap}
-.tag.sel{background:var(--acc);color:#2a1f16}
+.tag.sel{background:#7cc04a;color:#182b20}
 .note{font-size:13px;color:var(--mut);margin:8px 2px 0}
-.note.on{color:var(--ok)}
+.note.on{color:var(--ok);font-weight:700}
 @media(max-width:600px){.bub{font-size:10px;padding:2px 4px;border-width:1px}.tag{font-size:10px;padding:0 4px}}
 .side{display:grid;gap:16px;align-content:start}
-.card{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:16px}
-.card h2{font-size:22px;margin-bottom:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(24,43,32,.06)}
+.card h2{font-size:26px;margin-bottom:12px}.card h2::after{content:"";display:block;width:48px;height:3px;background:var(--brand);margin-top:6px}
 .ag{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;padding:8px 10px;margin:0 0 6px;background:transparent;border:2px solid transparent;border-radius:6px;text-align:left;cursor:pointer}
-.ag:hover{background:#3a2b1e}
-.ag[aria-pressed=true]{border-color:var(--acc);background:#3a2b1e}
-.ag i,.dh i{flex:none;width:14px;height:14px;border-radius:2px;box-shadow:0 0 0 2px #0c0b1a}
+.ag:hover{background:#eef5e8}
+.ag[aria-pressed=true]{border-color:var(--brand);background:#eef5e8}
+.ag i,.dh i{flex:none;width:14px;height:14px;border-radius:2px;box-shadow:0 0 0 2px #fff,0 0 0 3px #1c2a20}
 .nm{flex:1;font-size:14px;line-height:1.3}
 .nm small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ag em{font:700 18px "Pixelify Sans",sans-serif;font-style:normal;color:var(--ok)}
 .dh{display:flex;gap:12px;align-items:center;margin-bottom:12px}.dh i{width:20px;height:20px}
 .dh p{margin:2px 0 0;color:var(--mut);font-size:14px}
-.grp{color:var(--acc)}
+.grp{color:var(--pink);font-weight:700}
 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px}
 dt{color:var(--mut)}dd{margin:0}
-dd.big{font:800 26px/1 "Baloo 2",sans-serif;color:var(--ok)}
+dd.big{font:800 26px/1 "Source Sans 3",sans-serif;color:var(--ok)}
 h3{font-size:18px;margin:16px 0 8px}
 ol{list-style:none;margin:0;padding:0;font-size:14px}
 ol li{padding:7px 0;border-top:1px solid var(--line)}
@@ -76,6 +86,8 @@ time{color:var(--acc);font:500 13px "Pixelify Sans",sans-serif;margin-right:8px}
     <section class="card"><h2>Actividad</h2><ol id="feed"></ol></section>
   </aside>
 </main>
+<style>footer{background:var(--dk);color:#dfe9d8;font-size:14px}footer div{max-width:1240px;margin:0 auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:8px 24px}footer b{color:#fff}footer a{color:#9fd07a}</style>
+<footer><div><span><b>Oficinas:</b> Miami · Buenos Aires · Caxias do Sul</span><span>Español · English · Português</span><span><a href="https://www.vetas.com">vetas.com</a></span></div></footer>
 
 <script>
 {
@@ -98,76 +110,87 @@ const TRIP={mesa:'Hojeando la última edición',cafe:'Pausa de café',archivo:'B
 
 const AG=[
 {id:'vale',name:'Vale',role:'Venta de avisos',grp:'Ventas',shirt:'#e8705a',hair:'#3b2416',skin:'#f1c29a',desk:{x:40,y:60},
- flow:'Toma empresas de la base de contactos que todavía no fueron contactadas y les manda un email personalizado ofreciendo publicidad en la revista, la web o el newsletter. Máximo 30 por día.',
+ flow:'Toma empresas de la base de contactos que todavía no fueron contactadas y les manda un email personalizado ofreciendo publicidad en VETAS: Revista, Solo web o Ambos. A Brasil le escribe en portugués. Máximo 30 por día.',
  trig:'Días hábiles a las 11',tools:'n8n, base de contactos, Gmail, IA',
- work:['Eligiendo empresas del día','Leyendo la web de la empresa','Personalizando el email','Enviando emails'],
- res:['Email enviado a fábrica de muebles en Córdoba','Email enviado a proveedor de herrajes en Monterrey','Email enviado a aserradero en Misiones','Email enviado a fabricante de maquinaria en Caxias do Sul','30 emails enviados hoy'],
+ work:['Eligiendo empresas del día','Leyendo la web de la empresa','Eligiendo el formato: Revista, web o Ambos','Enviando emails'],
+ res:['Email enviado: abrasivos en Buenos Aires (Revista + web)','Email enviado: herrajes en Monterrey (banner web)','Email en portugués: maquinaria en Caxias do Sul','Email enviado: adhesivos en Santiago (Revista)','30 emails enviados hoy'],
  trips:['archivo','cafe']},
-{id:'martin',name:'Martín',role:'Seguimiento de respuestas',grp:'Ventas',shirt:'#4f8fd9',hair:'#d9a441',skin:'#e0a77e',desk:{x:120,y:60},
- flow:'Lee las respuestas a los emails de venta, las clasifica (interesado, más adelante, no le interesa), manda el tarifario a los interesados y te avisa para que cierres.',
- trig:'Llega una respuesta',tools:'n8n, Gmail, IA, base de contactos',
- work:['Leyendo una respuesta','Clasificando el interés','Adjuntando el tarifario','Avisándote del interesado'],
- res:['Interesado: fábrica de placas en Bogotá pidió tarifas','Más adelante: herrajes en Santiago, volver en marzo','Tarifario enviado a barnices en Rosario','Pidió baja: carpintería en Lima','Interesado: quiere aviso web + newsletter'],
+{id:'martin',name:'Martín',role:'Seguimiento de anunciantes',grp:'Ventas',shirt:'#4f8fd9',hair:'#d9a441',skin:'#e0a77e',desk:{x:120,y:60},
+ flow:'Lee las respuestas a los emails de venta y los mensajes de Contacto ("quiero sumar mi empresa a VETAS"), los clasifica, manda las tarifas a los interesados y te avisa para que cierres y le des acceso al Panel de anunciantes.',
+ trig:'Llega una respuesta o un contacto',tools:'n8n, Gmail, formulario de Contacto, IA',
+ work:['Leyendo una respuesta','Clasificando el interés','Enviando las tarifas','Avisándote del interesado'],
+ res:['Interesado: placas en Bogotá pide tarifas de Ambos','Más adelante: herrajes en Lima, volver en marzo','Contacto web: quiere sumar su empresa a la Guía','Tarifas enviadas a barnices en Rosario','Listo para cerrar: banner web por 6 meses'],
  trips:['archivo','pizarra']},
 {id:'caro',name:'Caro',role:'Guía de proveedores',grp:'Ventas',shirt:'#3fb58f',hair:'#191428',skin:'#f6d3b3',desk:{x:200,y:60},
- flow:'Busca empresas nuevas del sector (maquinaria, herrajes, tableros, barnices) que todavía no están en la base, y las suma con sus datos de contacto como prospectos.',
- trig:'Todos los días a las 9',tools:'n8n, Google Maps, web, Google Sheets, IA',
- work:['Buscando fabricantes de tableros','Revisando la web de la empresa','Buscando el email de contacto','Guardando en la base'],
- res:['Nueva empresa: tableros MDF en Paraná','Nueva empresa: herrajes en Guadalajara','Nueva empresa: CNC para madera en São Paulo','Repetida: ya estaba en la base','Nueva empresa: lacas y barnices en Medellín'],
+ flow:'Busca empresas del sector que todavía no están en la Guía Maderera y las clasifica en sus rubros (abrasivos y lijas, adhesivos y colas, acabado de superficies, herrajes y accesorios, herramientas y piezas de unión, servicios a terceros). Quedan como prospectos para Vale.',
+ trig:'Todos los días a las 9',tools:'n8n, Google Maps, web, base de contactos, IA',
+ work:['Buscando fabricantes de herrajes','Revisando la web de la empresa','Asignando el rubro de la Guía','Guardando en la base'],
+ res:['Nueva para la Guía: Adhesivos y colas, Rosario','Nueva para la Guía: Herrajes y accesorios, Guadalajara','Nueva para la Guía: Abrasivos y lijas, São Paulo','Repetida: ya está en la Guía N°523','Nueva para la Guía: Servicios a terceros, Medellín'],
  trips:['archivo','pizarra']},
-{id:'leo',name:'Leo',role:'Noticias del sector',grp:'Contenido',shirt:'#c06bd6',hair:'#5a3a22',skin:'#c98d63',desk:{x:126,y:120},
- flow:'Busca novedades de la industria de la madera y el mueble en Latinoamérica y deja borradores de notas cortas para que las revises antes de publicar.',
+{id:'leo',name:'Leo',role:'Noticias y notas técnicas',grp:'Contenido',shirt:'#c06bd6',hair:'#5a3a22',skin:'#c98d63',desk:{x:126,y:120},
+ flow:'Busca novedades del sector forestal, maderero y del mueble y deja borradores para la sección Noticias e ideas de notas técnicas para la próxima revista. Vos revisás antes de publicar.',
  trig:'Todos los días a las 8',tools:'n8n, noticias web, IA, Google Docs',
- work:['Buscando noticias del sector','Leyendo la fuente','Escribiendo el borrador','Eligiendo el título'],
- res:['Borrador listo: suben las exportaciones de muebles','Borrador listo: nueva planta de tableros','Borrador listo: tendencias en herrajes','Descartada: noticia repetida'],
+ work:['Buscando noticias del sector','Leyendo la fuente','Escribiendo el borrador','Proponiendo nota técnica'],
+ res:['Borrador para Noticias: plantaciones y restauración forestal','Idea de nota técnica: secado y humedad de la madera','Borrador para Noticias: incendios forestales en la temporada','Descartada: noticia repetida','Idea de nota técnica: afilado de herramientas'],
  trips:['mesa','cafe']},
 {id:'ana',name:'Ana',role:'Newsletter',grp:'Contenido',shirt:'#f0a63a',hair:'#8a2f22',skin:'#f3c7a5',desk:{x:56,y:120},
- flow:'Junta las notas de la semana y los avisos vigentes y arma el borrador del newsletter gratuito para que lo revises y lo mandes.',
+ flow:'Arma el borrador de "Recibí VETAS en tu mail" con las noticias de la semana, la revista del mes y los avisos vigentes, y prepara las versiones en inglés y portugués para que las revises.',
  trig:'Jueves a las 10',tools:'n8n, Google Docs, herramienta de newsletter, IA',
- work:['Juntando las notas de la semana','Ordenando las secciones','Ubicando los avisos','Escribiendo la intro'],
- res:['Newsletter listo para revisar: 5 notas, 2 avisos','Asunto propuesto: Lo nuevo en maquinaria','Newsletter listo para revisar: especial ferias'],
+ work:['Juntando las noticias de la semana','Sumando la revista del mes','Ubicando los banners','Traduciendo al portugués'],
+ res:['Newsletter listo para revisar: 5 noticias, 3 banners','Versión en inglés lista','Versão em português pronta','Asunto propuesto: Ya salió la Revista N°531'],
  trips:['mesa','pizarra']},
 {id:'pablo',name:'Pablo',role:'Ferias y eventos',grp:'Contenido',shirt:'#e0567a',hair:'#c98a3a',skin:'#f0c4a0',desk:{x:196,y:120},
- flow:'Mantiene al día el calendario de ferias del sector y saca de cada feria la lista de expositores, que pasa como prospectos para la venta de avisos.',
- trig:'Lunes a las 9',tools:'n8n, webs de ferias, Google Sheets, IA',
+ flow:'Mantiene al día la sección Ferias y saca de cada feria la lista de expositores, que pasa como prospectos a Caro y Vale.',
+ trig:'Lunes a las 9',tools:'n8n, webs de ferias, base de contactos, IA',
  work:['Revisando webs de ferias','Actualizando fechas','Bajando la lista de expositores','Cruzando con la base'],
- res:['Feria actualizada: maquinaria para madera en Brasil','42 expositores nuevos como prospectos','Fecha cambiada: feria del mueble en México','Feria nueva en el calendario: Colombia'],
+ res:['Feria al día: BAU 2027, Alemania, 11–15 ene','Feria al día: IMM Cologne, 19–22 ene','Feria al día: Maison&Objet París, 14–18 ene','38 expositores nuevos como prospectos','Recordatorio: Sarajevo Wood Days es mañana'],
  trips:['pizarra','cafe']}
 ];
 
 /* fondo fijo */
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');
 // piso de parquet
-for(let ty=32,r=0;ty<H;ty+=8,r++)for(let tx=-(r%2)*12;tx<W;tx+=24){const c=((tx/24|0)+r)%3;R(b,['#b98250','#ad7645','#c48c58'][c],tx,ty,24,8);R(b,'#8f5d31',tx,ty,24,1);R(b,'#8f5d31',tx,ty,1,8);R(b,'rgba(255,240,210,.12)',tx+5,ty+3,9,1)}
-// pared verde con boiserie de madera
-R(b,'#2f4a3a',0,0,W,32);for(let x=0;x<W;x+=8)R(b,'#2a4334',x,0,1,22);
-R(b,'#6b4423',0,22,W,7);for(let x=0;x<W;x+=16)R(b,'#5a381c',x,22,1,7);R(b,'#8a5a30',0,22,W,1);R(b,'#3a2412',0,29,W,3);
+for(let ty=32,r=0;ty<H;ty+=8,r++)for(let tx=-(r%2)*12;tx<W;tx+=24){const c=((tx/24|0)+r)%3;R(b,['#c9945e','#bd8852','#d39f68'][c],tx,ty,24,8);R(b,'#9c6a3c',tx,ty,24,1);R(b,'#9c6a3c',tx,ty,1,8);R(b,'rgba(255,245,220,.15)',tx+5,ty+3,9,1)}
+// pared verde VETAS con boiserie
+R(b,'#5aa83a',0,0,W,32);for(let x=0;x<W;x+=8)R(b,'#529c34',x,0,1,22);
+R(b,'#7a4b35',0,22,W,7);for(let x=0;x<W;x+=16)R(b,'#653c29',x,22,1,7);R(b,'#9a6447',0,22,W,1);R(b,'#3f2618',0,29,W,3);
 // ventanas al bosque
-for(const wx of [24,236]){R(b,'#3a2412',wx,3,48,19);R(b,'#9fd3e6',wx+2,5,44,15);R(b,'#c8e8f2',wx+2,5,44,5);R(b,'#fff4c0',wx+38,7,3,3);
+for(const wx of [24,236]){R(b,'#3f2618',wx,3,48,19);R(b,'#a8d8ea',wx+2,5,44,15);R(b,'#d2edf5',wx+2,5,44,5);R(b,'#fff4c0',wx+38,7,3,3);
  [[4,10],[11,13],[18,9],[26,14],[34,11],[40,8]].forEach(([dx,h])=>{const x=wx+2+dx;for(let k=0;k<h;k++){const w=Math.max(1,(k/2|0));R(b,k%3?'#2f6b45':'#3d8257',x-w+2,20-h+k,w*2+1,1)}R(b,'#5a381c',x+2,19,1,1)});
- R(b,'#3a2412',wx+23,5,2,15)}
+ R(b,'#3f2618',wx+23,5,2,15)}
+// tapa de la Revista N°531 (verde) y de la Guía 2026 (negra)
+R(b,'#3f2618',5,3,15,19);R(b,'#7cc04a',6,4,13,17);R(b,'#7a4b35',7,5,11,3);R(b,'#e8c9a8',8,6,9,1);R(b,'#4a3426',8,10,9,7);R(b,'#c9c9d6',10,11,4,5);R(b,'#ffd23f',15,18,3,2);
+R(b,'#3f2618',212,3,15,19);R(b,'#141414',213,4,13,17);R(b,'#7a4b35',214,5,11,3);R(b,'#e8c9a8',215,6,9,1);R(b,'#ffd23f',214,10,11,4);R(b,'#141414',216,11,1,2);R(b,'#141414',219,11,1,2);R(b,'#141414',222,11,1,2);R(b,'#e8705a',214,16,11,1);R(b,'#7cc04a',214,18,11,1);
+// mapa con las 3 oficinas: Miami, Buenos Aires, Caxias do Sul
+R(b,'#3f2618',290,3,26,19);R(b,'#cfe7f2',291,4,24,17);
+R(b,'#8cc56a',293,5,8,4);R(b,'#8cc56a',298,9,7,3);R(b,'#8cc56a',300,12,7,4);R(b,'#8cc56a',301,16,4,4);R(b,'#8cc56a',306,11,5,3);
+R(b,'#e0303a',297,7,2,2);R(b,'#e0303a',302,17,2,2);R(b,'#e0303a',308,13,2,2);
 // alfombra verde
-R(b,'#2f5a40',96,100,128,10);R(b,'#3f7352',98,102,124,6);for(let x=100;x<220;x+=6)R(b,'#f2b04a',x,104,2,2);
+R(b,'#3f8a2c',96,100,128,10);R(b,'#5aa83a',98,102,124,6);for(let x=100;x<220;x+=6)R(b,'#e8c9a8',x,104,2,2);
 // cartel con el logo
-R(b,'#3a2412',82,4,62,20);R(b,'#ffffff',84,6,58,16);
-// pizarra
-R(b,'#9aa0b8',148,4,56,24);R(b,'#eef1f5',150,6,52,20);R(b,'#e8705a',153,9,20,1);R(b,'#4f8fd9',153,12,26,1);R(b,'#3fb58f',153,15,22,1);R(b,'#1b1a2e',153,19,14,1);
-[[186,8],[190,5],[194,10],[198,3]].forEach(([x,h])=>R(b,'#f2b04a',x,24-h,3,h));R(b,'#7b8098',152,26,48,2);
-// archivo: estante con revistas y biblioratos
-R(b,'#6e4527',4,58,20,40);R(b,'#4a2e1a',6,60,16,36);
-const bc=['#e8705a','#4f8fd9','#f2b04a','#3fb58f','#c06bd6'];
-[60,72,84].forEach((y0,row)=>{for(let i=0;i<4;i++)R(b,bc[(i+row)%5],7+i*4,y0+1,3,10);R(b,'#8a5a35',6,y0+11,16,1)});
+R(b,'#3f2618',82,3,62,21);R(b,'#5aa83a',84,5,58,17);R(b,'#7a4b35',88,18,50,3);R(b,'#e8c9a8',92,19,42,1);
+function drawLogo(){const F={V:['10001','10001','10001','01010','01010','00100','00100'],E:['11111','10000','10000','11110','10000','10000','11111'],T:['11111','00100','00100','00100','00100','00100','00100'],A:['01110','10001','10001','11111','10001','10001','10001'],S:['01111','10000','10000','01110','00001','00001','11110']};
+ let x0=85;for(const ch of 'VETAS'){F[ch].forEach((row,r)=>{const sk=(6-r)>>1;for(let c=0;c<5;c++)if(row[c]==='1'){const x=x0+sk+c*2,y=4+r*2;R(b,'#7a4b35',x,y,2,2);R(b,'#e8c9a8',x,y,1,1)}});x0+=11}}
+// pizarra: calendario de ferias
+R(b,'#9aa0b8',148,4,56,24);R(b,'#fbfbf6',150,6,52,20);R(b,'#5aa83a',150,6,52,3);
+[[11,'#e8705a',30],[14,'#4f8fd9',38],[17,'#3fb58f',24],[20,'#c06bd6',34]].forEach(([y,c,w])=>{R(b,c,153,y,3,2);R(b,'#3a3a46',158,y,w,1);R(b,'#9a9aa6',158,y+1,w-8,1)});
+R(b,'#7b8098',152,26,48,2);
+// archivo: estante con revistas verdes y guías negras
+R(b,'#7a4b35',4,58,20,40);R(b,'#4f2f20',6,60,16,36);
+const bc=['#7cc04a','#141414','#5aa83a','#e8c9a8','#7cc04a'];
+[60,72,84].forEach((y0,row)=>{for(let i=0;i<4;i++){const c=bc[(i+row)%5];R(b,c,7+i*4,y0+1,3,10);if(c==='#141414')R(b,'#ffd23f',7+i*4,y0+4,3,1)}R(b,'#9a6447',6,y0+11,16,1)});
 // café
-R(b,'#6e4527',280,84,24,14);R(b,'#8a5a35',280,84,24,3);R(b,'#4a4a5a',284,70,14,15);R(b,'#6c6c80',284,70,14,3);R(b,'#ff5a4a',294,75,2,2);R(b,'#f2efe6',288,80,4,4);
-const logo=new Image();logo.onload=()=>{const bw=54,bh=14,k=Math.min(bw/logo.naturalWidth,bh/logo.naturalHeight),w=logo.naturalWidth*k,h=logo.naturalHeight*k;b.imageSmoothingEnabled=true;b.drawImage(logo,113-w/2,14-h/2,w,h)};
-logo.onerror=()=>{b.fillStyle='#2f4a3a';b.font='bold 11px "Baloo 2",sans-serif';b.textAlign='center';b.fillText('VETAS',113,18)};logo.src='https://www.vetas.com/images/vetaslogo.png';
+R(b,'#7a4b35',280,84,24,14);R(b,'#9a6447',280,84,24,3);R(b,'#4a4a5a',284,70,14,15);R(b,'#6c6c80',284,70,14,3);R(b,'#ff5a4a',294,75,2,2);R(b,'#f2efe6',288,80,4,4);R(b,'#5aa83a',289,81,2,1);
 const plant=(x,y)=>{R(b,'#b0603a',x,y,10,8);R(b,'#8f4c2c',x,y,10,2);R(b,'#3f8f4f',x+1,y-8,3,8);R(b,'#4fae5f',x+4,y-11,3,11);R(b,'#3f8f4f',x+7,y-7,3,7);R(b,'#6fcb7c',x+5,y-12,1,2)};
 plant(304,46);plant(6,160);plant(300,160);
-// mesa de edición: revistas, muestras de madera y una silla en miniatura
-R(b,'#5a381c',150,156,56,16);R(b,'#8a5a30',150,156,56,4);R(b,'#c48c58',150,160,56,1);
-[[0,'#e8705a'],[2,'#4f8fd9'],[4,'#f2b04a']].forEach(([d,c])=>{R(b,c,154+d,152-d,12,3);R(b,'#fffdf5',156+d,153-d,6,1)});
+// mesa de edición: pila de la revista y la guía, muestras de madera y una silla en miniatura
+R(b,'#653c29',150,156,56,16);R(b,'#9a6447',150,156,56,4);R(b,'#d39f68',150,160,56,1);
+[[0,'#7cc04a'],[2,'#141414'],[4,'#7cc04a']].forEach(([d,c])=>{R(b,c,154+d,152-d,12,3);R(b,'#7a4b35',156+d,152-d,6,1)});
 [['#e8c48a',172],['#b5793f',177],['#7a4a26',182]].forEach(([c,x])=>{R(b,c,x,151,4,5);R(b,'rgba(0,0,0,.18)',x,154,4,1)});
 R(b,'#9c6a40',192,148,8,2);R(b,'#9c6a40',192,144,2,4);R(b,'#7a4a26',192,150,1,6);R(b,'#7a4a26',199,150,1,6);
+drawLogo();
+const logo=new Image();logo.onload=()=>{const bw=54,bh=13,k=Math.min(bw/logo.naturalWidth,bh/logo.naturalHeight),w=logo.naturalWidth*k,h=logo.naturalHeight*k;R(b,'#5aa83a',84,4,58,14);b.imageSmoothingEnabled=true;b.drawImage(logo,113-w/2,11-h/2,w,h)};
+logo.src='https://www.vetas.com/images/vetaslogo.png';
 
 /* agentes */
 AG.forEach((a,i)=>{a.seat={x:a.desk.x+20,y:a.desk.y+4};a.x=a.seat.x;a.y=a.seat.y;a.path=[];a.state='work';a.t=rnd(1,4)+i*.6;a.bub=pick(a.work);a.status='Trabajando';a.face='down';a.f=0;a.flash=0;a.log=[];a.done=0;
