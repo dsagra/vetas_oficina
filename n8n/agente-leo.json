@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "e8ddcac2-0cc7-4b11-9db0-83dde6260f69",
+      "id": "51a0a934-5c52-41a1-a977-45763c65b7e9",
       "name": "Probar",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -23,7 +23,7 @@
           ]
         }
       },
-      "id": "1935b00d-0202-4aa0-a9ca-7a8af713508d",
+      "id": "3162fb0f-2039-451e-887b-bc2328674813",
       "name": "Todos los días a las 8",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -36,7 +36,7 @@
       "parameters": {
         "jsCode": "return [{ json: { agente: 'leo', estado: 'trabajando', texto: 'Buscando la noticia del día' } }];"
       },
-      "id": "a0ad272d-58a4-4b81-aa16-149a439f5242",
+      "id": "f3863d5b-ade5-412e-9139-4a8c0577c7de",
       "name": "Aviso inicio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -56,7 +56,7 @@
           "timeout": 5000
         }
       },
-      "id": "de56f934-649a-4f52-ab3a-50b7909bf398",
+      "id": "faadf887-9b1e-4460-a1dd-94314cc40cd5",
       "name": "Avisar: trabajando",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -70,7 +70,7 @@
       "parameters": {
         "jsCode": "// ⚙️ CONFIGURACIÓN DE LEO (noticia diaria de VETAS)\n// Mientras PRUEBA sea true, Leo hace todo (busca, escribe, valida y guarda el payload)\n// pero NO publica en vetas.com. Cuando la primera noticia te guste, cambialo a false.\nconst PRUEBA = true;\n\n// Modelo GRATUITO de Gemini (elige la noticia y redacta). Las noticias se buscan gratis en Bing News (RSS).\nconst MODELO_TEXTO = 'gemini-3.5-flash';\n\n// 🖼️ FOTO: se busca en Wikimedia Commons (fotos con licencia libre, gratis y sin clave), Gemini revisa que no tenga marcas y se sube por FTP.\n// Si ninguna sirve, se usa la imagen de respaldo del tema: vetas-tema-<tema>.jpg (subilas una vez a /descarga).\nconst CARPETA_FTP = '/public_html/descarga';\nconst URL_IMAGENES = 'https://www.vetas.com/descarga/';\nconst FOTOS_A_REVISAR = 4;\nconst MIN_PALABRAS = 700;                        // mínimo por idioma\nconst FORMATO = 'html';                          // 'html' (<p>) o 'texto' (párrafos separados por línea en blanco)\nconst INCLUIR_FUENTE = true;                     // agrega \"Fuente: <medio>\" al final de cada idioma\n\nconst ENDPOINT = 'https://www.vetas.com/api/clients/vetas_bridge.cgi';\n// Carpeta donde n8n guarda una copia de cada payload. En n8n con Docker suele ser /home/node/.n8n-files\nconst CARPETA_PAYLOADS = '/home/node/.n8n-files/vetas-noticias';\n\n// Cada tema con sus búsquedas en español, inglés y portugués (podés cambiarlas o agregar más)\nconst TEMAS = [\n  ['sustentabilidad y medio ambiente', ['madera sustentable bosques', 'timber sustainability forestry', 'madeira sustentabilidade floresta']],\n  ['construcción en madera', ['construcción en madera', 'mass timber construction', 'construção em madeira']],\n  ['diseño y tendencias', ['diseño de muebles tendencias', 'furniture design trends', 'design de móveis tendências']],\n  ['tecnología y maquinaria', ['maquinaria para madera', 'woodworking machinery', 'máquinas para madeira']],\n  ['herrajes y componentes', ['herrajes para muebles', 'furniture hardware fittings', 'ferragens para móveis']],\n  ['industria y negocios', ['industria del mueble', 'furniture industry', 'indústria moveleira']],\n  ['innovación y materiales', ['innovación materiales madera', 'wood materials innovation', 'inovação madeira materiais']],\n  ['procesos productivos', ['aserradero producción', 'sawmill production', 'serraria produção madeira']],\n  ['formación y mano de obra', ['carpintería formación oficio', 'woodworking skills training', 'marcenaria curso formação']],\n];\n\n// Memoria de Leo: qué tema toca y qué fuentes ya usó (solo se guarda en las ejecuciones automáticas)\nconst s = $getWorkflowStaticData('global');\ns.temaIdx = s.temaIdx || 0;\ns.usadas = s.usadas || [];\nconst [tema, busquedas] = TEMAS[s.temaIdx % TEMAS.length];\nconst slugTema = tema.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();\n\nconst hoy = new Date();\nconst iso = d => d.toISOString().slice(0, 10);\nconst desde = new Date(hoy.getTime() - 30 * 864e5);\n\nconst MERCADO = ['es-AR', 'en-US', 'pt-BR'];\nconst urls = busquedas.map((q, k) => `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&mkt=${MERCADO[k] || 'es-AR'}&count=50`);\n\nconst base = { PRUEBA, MODELO_TEXTO, CARPETA_FTP, URL_IMAGENES, FOTOS_A_REVISAR, imagenRespaldo: URL_IMAGENES + 'vetas-tema-' + slugTema + '.jpg', busquedaFotoRespaldo: busquedas[1], MIN_PALABRAS, FORMATO, INCLUIR_FUENTE, ENDPOINT, CARPETA_PAYLOADS, tema, temaIdx: s.temaIdx, hoy: iso(hoy), desde: iso(desde) };\n// Un item por búsqueda (el nodo siguiente las hace una por una)\nreturn urls.map(url => ({ json: { ...base, url } }));\n"
       },
-      "id": "12a911b5-027d-42dc-bf02-3d3cf43a8317",
+      "id": "e3464c32-7a4a-400d-a650-914c8bb7b886",
       "name": "Configuración",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -107,7 +107,7 @@
           }
         }
       },
-      "id": "ef0328bc-5c7e-4b25-bd48-79b59976782a",
+      "id": "255f29f9-b7e8-4e0e-85f8-a26b1a678b44",
       "name": "Buscar en Bing News",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -124,7 +124,7 @@
       "parameters": {
         "jsCode": "// Lee los feeds de Bing News, se queda con noticias de los últimos 30 días que no se usaron y le pide a Gemini que elija\nconst cfg = $('Configuración').first().json;\nconst s = $getWorkflowStaticData('global');\nconst usadas = new Set(s.usadas || []);\nconst dec = t => String(t || '').replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1').replace(/<[^>]+>/g, '').replace(/&quot;/g, '\"').replace(/&#39;|&apos;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();\nconst tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\\\s\\\\S]*?)</${t}>`, 'i')); return m ? dec(m[1]) : ''; };\nconst desde = new Date(cfg.desde + 'T00:00:00Z').getTime();\nconst vistas = new Set();\nconst cands = [];\nfor (const it of $input.all()) {\n  const xml = String(it.json.data || it.json.body || '');\n  for (const m of xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/gi)) {\n    const x = m[1];\n    let link = tag(x, 'link');\n    const u = link.match(/[?&]url=([^&]+)/);\n    if (u) { try { link = decodeURIComponent(u[1]); } catch (e) {} }\n    const fecha = new Date(tag(x, 'pubDate'));\n    if (!/^https?:\\/\\//.test(link) || isNaN(fecha) || fecha.getTime() < desde) continue;\n    if (usadas.has(link) || vistas.has(link)) continue;\n    vistas.add(link);\n    cands.push({ titulo: tag(x, 'title'), url: link, medio: tag(x, 'News:Source') || new URL(link).hostname.replace(/^www\\./, ''), fecha: fecha.toISOString().slice(0, 10), resumen: tag(x, 'description').slice(0, 300) });\n  }\n}\nif (!cands.length) throw new Error(`No encontré noticias de los últimos 30 días sobre \"${cfg.tema}\". Probá otras búsquedas en \"Configuración\" o volvé a ejecutar.`);\nconst lista = cands.slice(0, 40);\nconst prompt = `Sos el editor de VETAS, la revista de la industria de la madera y el mueble de América Latina.\nTema del día: \"${cfg.tema}\". Estas son noticias recientes (índice, fecha, medio, título, resumen):\n${lista.map((c, i) => `${i}. [${c.fecha}] ${c.medio} — ${c.titulo} — ${c.resumen}`).join('\\n')}\n\nElegí las 3 mejores para escribir una nota de VETAS sobre el tema: relevantes para el sector forestal, maderero o del mueble, con sustancia técnica o de industria, sin enfoque promocional ni de una sola empresa (preferí medios periodísticos, técnicos, organismos o asociaciones). Descartá deportes, policiales, recetas, inmobiliarias y notas que solo mencionan la madera de pasada.\nRespondé SOLO con JSON: {\"elegidas\":[{\"indice\":0,\"es_corporativa\":false}, ...]} en orden de preferencia (máximo 3).`;\nreturn [{ json: { prompt, candidatas: lista } }];\n"
       },
-      "id": "f752e3d4-9931-4576-a149-0309f0b7ba73",
+      "id": "b280681e-d037-44de-9b4f-528c6e87bd75",
       "name": "Juntar candidatas",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -146,7 +146,7 @@
           "timeout": 180000
         }
       },
-      "id": "b3ec94e0-d5b0-4fcc-a8fd-d61cf5dd2794",
+      "id": "3ada0fd4-b5ca-40d1-a1b7-25e142db2402",
       "name": "Gemini: elegir noticia",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -162,7 +162,7 @@
       "parameters": {
         "jsCode": "// Arma la lista de las noticias elegidas para abrirlas\nconst { candidatas } = $('Juntar candidatas').first().json;\nconst r = $input.first().json;\nif (r.error) throw new Error('Gemini respondió con error: ' + JSON.stringify(r.error).slice(0, 300));\nconst txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';\nlet el = [];\ntry { el = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()).elegidas || []; } catch (e) {}\nconst out = [];\nfor (const e of el) { const c = candidatas[Number(e.indice)]; if (c && !out.some(o => o.url === c.url)) out.push({ ...c, es_corporativa: !!e.es_corporativa }); }\nif (!out.length) out.push(...candidatas.slice(0, 3)); // si Gemini no eligió bien, prueba con las primeras\nreturn out.slice(0, 3).map(c => ({ json: c }));\n"
       },
-      "id": "8e94f6c0-66aa-4ee0-99b7-cd6ae8ccd6f8",
+      "id": "6351772d-9023-4452-8b16-4335bb627304",
       "name": "Leer elección",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -200,7 +200,7 @@
           }
         }
       },
-      "id": "20d894c6-ed7e-4f8f-bdf8-5382ef4250a5",
+      "id": "516501f1-3c50-43b8-92b1-1d73af7c5a6b",
       "name": "Leer artículos",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -212,9 +212,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Abre las noticias elegidas y se queda con la primera que se pudo leer bien\nconst elegidas = $('Leer elección').all().map(i => i.json);\nconst resp = $input.all().map(i => i.json);\nconst texto = html => String(html || '')\n  .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form)[\\s\\S]*?<\\/\\1>/gi, ' ')\n  .match(/<p[^>]*>[\\s\\S]*?<\\/p>/gi)?.map(p => p.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim())\n  .filter(p => p.length > 60).join('\\n\\n') || '';\nlet f = null, intentos = [];\nfor (let i = 0; i < elegidas.length; i++) {\n  const r = resp[i] || {};\n  const st = Number(r.statusCode || 0);\n  const t = st >= 200 && st < 400 ? texto(r.body || r.data) : '';\n  intentos.push(`${elegidas[i].medio}: HTTP ${st || 'sin respuesta'}, ${t.length} caracteres`);\n  if (t.length >= 1500) { f = { ...elegidas[i], texto: t.slice(0, 15000) }; break; }\n}\nif (!f) throw new Error('No pude leer ninguna de las noticias elegidas (' + intentos.join(' | ') + '). Volvé a ejecutar.');\nconst cfg = $('Configuración').first().json;\nconst prompt = `Sos redactor senior de VETAS, la revista líder de la industria de la madera y el mueble de América Latina.\nEscribí una NOTICIA ORIGINAL sobre el tema \"${cfg.tema}\", a partir de esta fuente real:\n\nTítulo de la fuente: ${f.titulo}\nMedio: ${f.medio}\nFecha: ${f.fecha}\nURL: ${f.url}\nEs corporativa: ${f.es_corporativa ? 'sí' : 'no'}\nTexto del artículo:\n${f.texto}\n\nReglas:\n- Texto original: no copies frases de la fuente. No inventes cifras, nombres, citas ni declaraciones que no estén en la fuente; si das contexto general del sector, que sea conocimiento general y prudente.\n- Enfoque de industria, no promocional. No centres la nota en una empresa ni en sus productos; si la fuente es corporativa, contá el tema desde lo que significa para el sector (nombrá a la empresa como mucho una vez, como origen del dato).\n- Tono periodístico técnico, claro, para fabricantes, aserraderos, carpinterías, proveedores y profesionales del sector en Latinoamérica.\n- Estructura de cada idioma: 1) introducción con gancho (sin subtítulo), 2) desarrollo técnico, 3) impacto en la industria, 4) tendencias y futuro, 5) cierre editorial. Las secciones 2 a 5 llevan un subtítulo propio y atractivo (no uses las palabras \"Introducción\", \"Desarrollo\", \"Conclusión\").\n- Extensión: CADA idioma entre 900 y 1200 palabras en total (nunca menos de ${cfg.MIN_PALABRAS}). Párrafos de 60 a 120 palabras.\n- Español neutro rioplatense moderado (sin voseo), inglés internacional y portugués de Brasil. Las tres versiones dicen lo mismo, adaptadas con naturalidad, no traducción literal.\n- Título: máximo 110 caracteres, informativo. Copete: 1 o 2 oraciones, 25 a 55 palabras.\n- busqueda_foto: 2 a 4 palabras en inglés para buscar una foto de banco de imágenes que ilustre la nota (una escena visual genérica, sin marcas ni nombres propios; ej: \"timber frame construction\", \"sawmill logs\").\n- slug: 3 a 6 palabras en español, minúsculas, separadas por guiones, sin tildes.\n\nRespondé SOLO con JSON válido con esta forma:\n{\"slug\":\"...\",\"busqueda_foto\":\"...\",\n \"es\":{\"titulo\":\"...\",\"copete\":\"...\",\"secciones\":[{\"subtitulo\":\"\",\"parrafos\":[\"...\"]},{\"subtitulo\":\"...\",\"parrafos\":[\"...\"]}]},\n \"en\":{...igual...},\n \"br\":{...igual...}}`;\nreturn [{ json: { titulo: f.titulo, medio: f.medio, url: f.url, fecha: f.fecha, es_corporativa: f.es_corporativa, prompt } }];\n"
+        "jsCode": "// Abre las noticias elegidas y se queda con la primera que se pudo leer bien\nconst elegidas = $('Leer elección').all().map(i => i.json);\nconst resp = $input.all().map(i => i.json);\nconst texto = html => String(html || '')\n  .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form)[\\s\\S]*?<\\/\\1>/gi, ' ')\n  .match(/<p[^>]*>[\\s\\S]*?<\\/p>/gi)?.map(p => p.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim())\n  .filter(p => p.length > 60).join('\\n\\n') || '';\nlet f = null, intentos = [];\nfor (let i = 0; i < elegidas.length; i++) {\n  const r = resp[i] || {};\n  const st = Number(r.statusCode || 0);\n  const t = st >= 200 && st < 400 ? texto(r.body || r.data) : '';\n  intentos.push(`${elegidas[i].medio}: HTTP ${st || 'sin respuesta'}, ${t.length} caracteres`);\n  if (t.length >= 1500) { f = { ...elegidas[i], texto: t.slice(0, 15000) }; break; }\n}\nif (!f) throw new Error('No pude leer ninguna de las noticias elegidas (' + intentos.join(' | ') + '). Volvé a ejecutar.');\nconst cfg = $('Configuración').first().json;\nconst prompt = `Sos redactor senior de VETAS, la revista líder de la industria de la madera y el mueble de América Latina.\nEscribí en ESPAÑOL una NOTICIA ORIGINAL sobre el tema \"${cfg.tema}\", a partir de esta fuente real:\n\nTítulo de la fuente: ${f.titulo}\nMedio: ${f.medio}\nFecha: ${f.fecha}\nURL: ${f.url}\nEs corporativa: ${f.es_corporativa ? 'sí' : 'no'}\nTexto del artículo:\n${f.texto}\n\nReglas:\n- Texto original: no copies frases de la fuente. No inventes cifras, nombres, citas ni declaraciones que no estén en la fuente; si das contexto general del sector, que sea conocimiento general y prudente.\n- Enfoque de industria, no promocional. No centres la nota en una empresa ni en sus productos; si la fuente es corporativa, contá el tema desde lo que significa para el sector (nombrá a la empresa como mucho una vez, como origen del dato).\n- Tono periodístico técnico, claro, para fabricantes, aserraderos, carpinterías, proveedores y profesionales del sector en Latinoamérica.\n- Estructura: 1) introducción con gancho (sin subtítulo), 2) desarrollo técnico, 3) impacto en la industria, 4) tendencias y futuro, 5) cierre editorial. Las secciones 2 a 5 llevan un subtítulo propio y atractivo (no uses las palabras \"Introducción\", \"Desarrollo\", \"Conclusión\").\n- Extensión: entre 900 y 1200 palabras en total (nunca menos de ${cfg.MIN_PALABRAS}). Párrafos de 60 a 120 palabras.\n- Español neutro (sin voseo), claro y profesional. (Después se adapta al inglés y al portugués en otro paso.)\n- Título: máximo 110 caracteres, informativo. Copete: 1 o 2 oraciones, 25 a 55 palabras.\n- busqueda_foto: 2 a 4 palabras en inglés para buscar una foto de banco de imágenes que ilustre la nota (una escena visual genérica, sin marcas ni nombres propios; ej: \"timber frame construction\", \"sawmill logs\").\n- slug: 3 a 6 palabras en español, minúsculas, separadas por guiones, sin tildes.\n\nRespondé SOLO con JSON válido con esta forma:\n{\"slug\":\"...\",\"busqueda_foto\":\"...\",\"titulo\":\"...\",\"copete\":\"...\",\"secciones\":[{\"subtitulo\":\"\",\"parrafos\":[\"...\"]},{\"subtitulo\":\"...\",\"parrafos\":[\"...\"]}]}`;\nreturn [{ json: { titulo: f.titulo, medio: f.medio, url: f.url, fecha: f.fecha, es_corporativa: f.es_corporativa, prompt } }];\n"
       },
-      "id": "249dc213-d8ce-474b-86ff-d3e4dcb927e8",
+      "id": "0d20fe6f-9587-4f89-a4da-af778411c218",
       "name": "Fuente ok",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -236,7 +236,7 @@
           "timeout": 300000
         }
       },
-      "id": "43992fd3-fe61-42a4-a049-da5c721913d2",
+      "id": "54dc2f01-c7a2-44b5-967b-be6a7810ea98",
       "name": "Gemini: redactar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -250,14 +250,65 @@
     },
     {
       "parameters": {
-        "jsCode": "// Lee la nota, arma el texto final de cada idioma y cuenta palabras\nconst cfg = $('Configuración').first().json;\nconst r = $input.first().json;\nif (r.error) throw new Error('Gemini respondió con error: ' + JSON.stringify(r.error).slice(0, 300));\nconst txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';\nlet n;\ntry { n = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch (e) { throw new Error('No pude leer la nota de Gemini: ' + txt.slice(0, 300)); }\nconst fuente = $('Fuente ok').first().json;\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\nconst FUENTE = { es: 'Fuente', en: 'Source', br: 'Fonte' };\nconst out = { slug: n.slug || '', busqueda_foto: n.busqueda_foto || '', idiomas: {}, palabras: {}, cortos: [] };\nfor (const k of ['es', 'en', 'br']) {\n  const v = n[k] || {};\n  const secs = Array.isArray(v.secciones) ? v.secciones : [];\n  if (!v.titulo || !v.copete || !secs.length) throw new Error(`La versión \"${k}\" vino incompleta`);\n  let cuerpo;\n  if (cfg.FORMATO === 'html') {\n    cuerpo = secs.map(sc => (sc.subtitulo ? `<p><strong>${esc(sc.subtitulo)}</strong></p>\\n` : '') + (sc.parrafos || []).map(p => `<p>${esc(p)}</p>`).join('\\n')).join('\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n<p><em>${FUENTE[k]}: ${esc(fuente.medio)}</em></p>`;\n  } else {\n    cuerpo = secs.map(sc => (sc.subtitulo ? sc.subtitulo + '\\n\\n' : '') + (sc.parrafos || []).join('\\n\\n')).join('\\n\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n\\n${FUENTE[k]}: ${fuente.medio}`;\n  }\n  out.idiomas[k] = { titulo: String(v.titulo).trim(), copete: String(v.copete).trim(), news: cuerpo, secciones: secs };\n  out.palabras[k] = contar(cuerpo);\n  if (out.palabras[k] < cfg.MIN_PALABRAS) out.cortos.push(k);\n}\nout.ok = out.cortos.length === 0;\nreturn [{ json: out }];\n"
+        "jsCode": "// Lee la nota en español\nconst leerJSON = (r, que) => {\n  if (r.error) throw new Error(`Gemini respondió con error (${que}): ` + JSON.stringify(r.error).slice(0, 300));\n  const cand = (r.candidates || [])[0] || {};\n  const txt = (cand.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';\n  try { return JSON.parse(txt.replace(/^\\s*```(json)?|```\\s*$/g, '').trim()); }\n  catch (e) {\n    const corte = cand.finishReason === 'MAX_TOKENS' ? ' La respuesta quedó CORTADA por largo (MAX_TOKENS).' : (cand.finishReason && cand.finishReason !== 'STOP' ? ` finishReason: ${cand.finishReason}.` : '');\n    throw new Error(`No pude leer el JSON de Gemini (${que}).${corte} Largo: ${txt.length} caracteres. Final: …${txt.slice(-200)}`);\n  }\n};\nconst n = leerJSON($input.first().json, 'nota en español');\nif (!n.titulo || !n.copete || !Array.isArray(n.secciones) || !n.secciones.length) throw new Error('La nota en español vino incompleta');\nreturn [{ json: { slug: n.slug || '', busqueda_foto: n.busqueda_foto || '', es: { titulo: n.titulo, copete: n.copete, secciones: n.secciones } } }];\n"
       },
-      "id": "fa999415-a58d-41a0-bf9a-befc13e8cf41",
-      "name": "Leer nota",
+      "id": "54d848d3-6787-41e5-9254-d8cddf212c0a",
+      "name": "Leer español",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         2640,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepara la adaptación al inglés y al portugués (un pedido por idioma)\nconst cfg = $('Configuración').first().json;\nconst n = $input.first().json;\nconst IDIOMA = { en: 'inglés internacional', br: 'portugués de Brasil' };\nreturn ['en', 'br'].map(k => ({ json: { idioma: k, prompt: `Adaptá esta noticia de VETAS (revista de la industria de la madera y el mueble) al ${IDIOMA[k]}.\nQue diga lo mismo, con naturalidad y terminología técnica correcta del sector en ese idioma (no traducción literal). Mantené la misma estructura de secciones y párrafos, y una extensión equivalente: entre 900 y 1200 palabras (nunca menos de ${cfg.MIN_PALABRAS}). No agregues datos, nombres ni citas que no estén en el original. Título de máximo 110 caracteres; copete de 1 o 2 oraciones.\nRespondé SOLO con JSON válido: {\"titulo\":\"...\",\"copete\":\"...\",\"secciones\":[{\"subtitulo\":\"\",\"parrafos\":[\"...\"]}]}\n\nNoticia original en español:\n${JSON.stringify(n.es)}` } }));\n"
+      },
+      "id": "f51854c8-65a9-4ffe-bbf2-6f04a4fe9540",
+      "name": "Preparar traducciones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ `https://generativelanguage.googleapis.com/v1beta/models/${$('Configuración').first().json.MODELO_TEXTO}:generateContent` }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 32000 } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "35564b34-3be6-434c-9751-2bdf8a2095b6",
+      "name": "Gemini: traducir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3120,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const leerJSON = (r, que) => {\n  if (r.error) throw new Error(`Gemini respondió con error (${que}): ` + JSON.stringify(r.error).slice(0, 300));\n  const cand = (r.candidates || [])[0] || {};\n  const txt = (cand.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';\n  try { return JSON.parse(txt.replace(/^\\s*```(json)?|```\\s*$/g, '').trim()); }\n  catch (e) {\n    const corte = cand.finishReason === 'MAX_TOKENS' ? ' La respuesta quedó CORTADA por largo (MAX_TOKENS).' : (cand.finishReason && cand.finishReason !== 'STOP' ? ` finishReason: ${cand.finishReason}.` : '');\n    throw new Error(`No pude leer el JSON de Gemini (${que}).${corte} Largo: ${txt.length} caracteres. Final: …${txt.slice(-200)}`);\n  }\n};\n// Arma el texto final de cada idioma y cuenta palabras\nconst armar = (base, versiones) => {\n  const cfg = $('Configuración').first().json;\n  const fuente = $('Fuente ok').first().json;\n  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n  const contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\n  const FUENTE = { es: 'Fuente', en: 'Source', br: 'Fonte' };\n  const out = { slug: base.slug || '', busqueda_foto: base.busqueda_foto || '', idiomas: {}, palabras: {}, cortos: [] };\n  for (const k of ['es', 'en', 'br']) {\n    const v = versiones[k] || {};\n    const secs = Array.isArray(v.secciones) ? v.secciones : [];\n    if (!v.titulo || !v.copete || !secs.length) throw new Error(`La versión \"${k}\" vino incompleta`);\n    let cuerpo;\n    if (cfg.FORMATO === 'html') {\n      cuerpo = secs.map(sc => (sc.subtitulo ? `<p><strong>${esc(sc.subtitulo)}</strong></p>\\n` : '') + (sc.parrafos || []).map(p => `<p>${esc(p)}</p>`).join('\\n')).join('\\n');\n      if (cfg.INCLUIR_FUENTE) cuerpo += `\\n<p><em>${FUENTE[k]}: ${esc(fuente.medio)}</em></p>`;\n    } else {\n      cuerpo = secs.map(sc => (sc.subtitulo ? sc.subtitulo + '\\n\\n' : '') + (sc.parrafos || []).join('\\n\\n')).join('\\n\\n');\n      if (cfg.INCLUIR_FUENTE) cuerpo += `\\n\\n${FUENTE[k]}: ${fuente.medio}`;\n    }\n    out.idiomas[k] = { titulo: String(v.titulo).trim(), copete: String(v.copete).trim(), news: cuerpo, secciones: secs };\n    out.palabras[k] = contar(cuerpo);\n    if (out.palabras[k] < cfg.MIN_PALABRAS) out.cortos.push(k);\n  }\n  out.ok = out.cortos.length === 0;\n  return out;\n};\nconst base = $('Leer español').first().json;\nconst pedidos = $('Preparar traducciones').all().map(i => i.json.idioma);\nconst versiones = { es: base.es };\n$input.all().forEach((it, i) => { const k = pedidos[i]; versiones[k] = leerJSON(it.json, `versión ${k}`); });\nreturn [{ json: armar(base, versiones) }];\n"
+      },
+      "id": "435f2f8e-73b6-4fe4-b167-53e194cd2b6c",
+      "name": "Leer nota",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
         100
       ]
     },
@@ -271,7 +322,7 @@
           },
           "conditions": [
             {
-              "id": "7ae9f7a0-473f-4f16-b3f9-783194cfd451",
+              "id": "ffeb24c3-f2c7-47b1-931a-709e2632bcce",
               "leftValue": "={{ $json.ok }}",
               "operator": {
                 "type": "boolean",
@@ -284,25 +335,25 @@
         },
         "options": {}
       },
-      "id": "28dfaf03-8452-4c88-adc1-3ae8690abd2e",
+      "id": "e9344526-02b6-4790-b37b-056b88094013",
       "name": "¿Largo suficiente?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        2880,
+        3600,
         100
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Si algún idioma quedó corto, le pide a Gemini que lo amplíe (una sola vez)\nconst cfg = $('Configuración').first().json;\nconst n = $input.first().json;\nconst original = {};\nfor (const k of ['es', 'en', 'br']) original[k] = { titulo: n.idiomas[k].titulo, copete: n.idiomas[k].copete, secciones: n.idiomas[k].secciones };\nconst prompt = `Esta noticia de VETAS quedó corta en: ${n.cortos.join(', ')} (palabras actuales: ${JSON.stringify(n.palabras)}).\nAmpliá esas versiones hasta 900-1200 palabras cada una (nunca menos de ${cfg.MIN_PALABRAS}), profundizando el desarrollo técnico, el impacto en la industria y las tendencias, sin inventar cifras, nombres ni citas, y sin enfoque promocional. Mantené la misma estructura y los mismos subtítulos o mejoralos. Las versiones que ya están bien dejalas igual.\nDevolvé SOLO el JSON completo con la misma forma, incluyendo \"slug\" y \"busqueda_foto\":\n${JSON.stringify({ slug: n.slug, busqueda_foto: n.busqueda_foto, ...original })}`;\nreturn [{ json: { prompt } }];\n"
+        "jsCode": "// Si algún idioma quedó corto, le pide a Gemini que amplíe solo ese (un pedido por idioma)\nconst cfg = $('Configuración').first().json;\nconst n = $input.first().json;\nconst IDIOMA = { es: 'español', en: 'inglés', br: 'portugués de Brasil' };\nreturn n.cortos.map(k => ({ json: { idioma: k, prompt: `Esta versión en ${IDIOMA[k]} de una noticia de VETAS quedó corta (${n.palabras[k]} palabras).\nAmpliala hasta 900-1200 palabras (nunca menos de ${cfg.MIN_PALABRAS}), en ${IDIOMA[k]}, profundizando el desarrollo técnico, el impacto en la industria y las tendencias, sin inventar cifras, nombres ni citas, y sin enfoque promocional. Mantené la estructura y los subtítulos (podés mejorarlos).\nRespondé SOLO con JSON válido: {\"titulo\":\"...\",\"copete\":\"...\",\"secciones\":[{\"subtitulo\":\"\",\"parrafos\":[\"...\"]}]}\n\nVersión actual:\n${JSON.stringify({ titulo: n.idiomas[k].titulo, copete: n.idiomas[k].copete, secciones: n.idiomas[k].secciones })}` } }));\n"
       },
-      "id": "9ebf63eb-3159-4e89-afba-b4b4af9aff24",
+      "id": "e200ab5c-1942-449f-b792-6743c1a8eb54",
       "name": "Preparar ampliación",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2880,
+        3600,
         320
       ]
     },
@@ -319,12 +370,12 @@
           "timeout": 300000
         }
       },
-      "id": "fac3752d-4c6e-41c4-b899-eb6b4509f1f5",
+      "id": "737fa9b2-82a3-428b-af52-dcedab63b115",
       "name": "Gemini: ampliar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3120,
+        3840,
         320
       ],
       "retryOnFail": true,
@@ -333,14 +384,14 @@
     },
     {
       "parameters": {
-        "jsCode": "// Lee la nota, arma el texto final de cada idioma y cuenta palabras\nconst cfg = $('Configuración').first().json;\nconst r = $input.first().json;\nif (r.error) throw new Error('Gemini respondió con error: ' + JSON.stringify(r.error).slice(0, 300));\nconst txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';\nlet n;\ntry { n = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch (e) { throw new Error('No pude leer la nota de Gemini: ' + txt.slice(0, 300)); }\nconst fuente = $('Fuente ok').first().json;\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\nconst FUENTE = { es: 'Fuente', en: 'Source', br: 'Fonte' };\nconst out = { slug: n.slug || '', busqueda_foto: n.busqueda_foto || '', idiomas: {}, palabras: {}, cortos: [] };\nfor (const k of ['es', 'en', 'br']) {\n  const v = n[k] || {};\n  const secs = Array.isArray(v.secciones) ? v.secciones : [];\n  if (!v.titulo || !v.copete || !secs.length) throw new Error(`La versión \"${k}\" vino incompleta`);\n  let cuerpo;\n  if (cfg.FORMATO === 'html') {\n    cuerpo = secs.map(sc => (sc.subtitulo ? `<p><strong>${esc(sc.subtitulo)}</strong></p>\\n` : '') + (sc.parrafos || []).map(p => `<p>${esc(p)}</p>`).join('\\n')).join('\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n<p><em>${FUENTE[k]}: ${esc(fuente.medio)}</em></p>`;\n  } else {\n    cuerpo = secs.map(sc => (sc.subtitulo ? sc.subtitulo + '\\n\\n' : '') + (sc.parrafos || []).join('\\n\\n')).join('\\n\\n');\n    if (cfg.INCLUIR_FUENTE) cuerpo += `\\n\\n${FUENTE[k]}: ${fuente.medio}`;\n  }\n  out.idiomas[k] = { titulo: String(v.titulo).trim(), copete: String(v.copete).trim(), news: cuerpo, secciones: secs };\n  out.palabras[k] = contar(cuerpo);\n  if (out.palabras[k] < cfg.MIN_PALABRAS) out.cortos.push(k);\n}\nout.ok = out.cortos.length === 0;\nreturn [{ json: out }];\n"
+        "jsCode": "const leerJSON = (r, que) => {\n  if (r.error) throw new Error(`Gemini respondió con error (${que}): ` + JSON.stringify(r.error).slice(0, 300));\n  const cand = (r.candidates || [])[0] || {};\n  const txt = (cand.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';\n  try { return JSON.parse(txt.replace(/^\\s*```(json)?|```\\s*$/g, '').trim()); }\n  catch (e) {\n    const corte = cand.finishReason === 'MAX_TOKENS' ? ' La respuesta quedó CORTADA por largo (MAX_TOKENS).' : (cand.finishReason && cand.finishReason !== 'STOP' ? ` finishReason: ${cand.finishReason}.` : '');\n    throw new Error(`No pude leer el JSON de Gemini (${que}).${corte} Largo: ${txt.length} caracteres. Final: …${txt.slice(-200)}`);\n  }\n};\n// Arma el texto final de cada idioma y cuenta palabras\nconst armar = (base, versiones) => {\n  const cfg = $('Configuración').first().json;\n  const fuente = $('Fuente ok').first().json;\n  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n  const contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\n  const FUENTE = { es: 'Fuente', en: 'Source', br: 'Fonte' };\n  const out = { slug: base.slug || '', busqueda_foto: base.busqueda_foto || '', idiomas: {}, palabras: {}, cortos: [] };\n  for (const k of ['es', 'en', 'br']) {\n    const v = versiones[k] || {};\n    const secs = Array.isArray(v.secciones) ? v.secciones : [];\n    if (!v.titulo || !v.copete || !secs.length) throw new Error(`La versión \"${k}\" vino incompleta`);\n    let cuerpo;\n    if (cfg.FORMATO === 'html') {\n      cuerpo = secs.map(sc => (sc.subtitulo ? `<p><strong>${esc(sc.subtitulo)}</strong></p>\\n` : '') + (sc.parrafos || []).map(p => `<p>${esc(p)}</p>`).join('\\n')).join('\\n');\n      if (cfg.INCLUIR_FUENTE) cuerpo += `\\n<p><em>${FUENTE[k]}: ${esc(fuente.medio)}</em></p>`;\n    } else {\n      cuerpo = secs.map(sc => (sc.subtitulo ? sc.subtitulo + '\\n\\n' : '') + (sc.parrafos || []).join('\\n\\n')).join('\\n\\n');\n      if (cfg.INCLUIR_FUENTE) cuerpo += `\\n\\n${FUENTE[k]}: ${fuente.medio}`;\n    }\n    out.idiomas[k] = { titulo: String(v.titulo).trim(), copete: String(v.copete).trim(), news: cuerpo, secciones: secs };\n    out.palabras[k] = contar(cuerpo);\n    if (out.palabras[k] < cfg.MIN_PALABRAS) out.cortos.push(k);\n  }\n  out.ok = out.cortos.length === 0;\n  return out;\n};\nconst prev = $('Leer nota').first().json;\nconst pedidos = $('Preparar ampliación').all().map(i => i.json.idioma);\nconst versiones = {};\nfor (const k of ['es', 'en', 'br']) versiones[k] = { titulo: prev.idiomas[k].titulo, copete: prev.idiomas[k].copete, secciones: prev.idiomas[k].secciones };\n$input.all().forEach((it, i) => { const k = pedidos[i]; try { versiones[k] = leerJSON(it.json, `ampliación ${k}`); } catch (e) {} });\nreturn [{ json: armar(prev, versiones) }];\n"
       },
-      "id": "da6d4eae-5f41-45b5-af5d-43e09d0847f0",
+      "id": "84e4d343-462b-4e08-b231-f630e3732e40",
       "name": "Leer ampliación",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3360,
+        4080,
         320
       ]
     },
@@ -348,12 +399,12 @@
       "parameters": {
         "jsCode": "// Junta la nota final (venga directo o ampliada), arma el nombre del archivo y la búsqueda de la foto\nconst cfg = $('Configuración').first().json;\nconst n = $input.first().json;\nif (!n.ok) throw new Error(`La nota sigue corta después de ampliarla: ${JSON.stringify(n.palabras)} (mínimo ${cfg.MIN_PALABRAS}). Volvé a ejecutar.`);\nconst limpiar = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\nconst base = limpiar(n.slug || n.idiomas.es.titulo).split('-').slice(0, 8).join('-').slice(0, 60).replace(/-+$/, '') || 'noticia';\nconst nombre = `vetas-${cfg.hoy}-${base}-${Math.random().toString(36).slice(2, 6)}`;\nlet busqueda = n.busqueda_foto;\ntry { busqueda = busqueda || $('Leer nota').first().json.busqueda_foto; } catch (e) {}\nbusqueda = String(busqueda || cfg.busquedaFotoRespaldo).slice(0, 80);\nreturn [{ json: { ...n, nombre, busquedaFoto: busqueda } }];\n"
       },
-      "id": "dc1e3357-c4e2-48ec-9951-eef3ee985458",
+      "id": "8fea4a71-8f25-46b8-a430-897eec2aca8c",
       "name": "Preparar nota",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3600,
+        4320,
         100
       ]
     },
@@ -418,12 +469,12 @@
           "timeout": 30000
         }
       },
-      "id": "a0c54893-cd7c-47b6-b81d-09bb2007042e",
+      "id": "bf93442c-217e-446c-ad28-36cef15437f4",
       "name": "Buscar foto en Wikimedia",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3840,
+        4560,
         100
       ],
       "onError": "continueRegularOutput"
@@ -432,12 +483,12 @@
       "parameters": {
         "jsCode": "// Toma hasta 4 fotos de Wikimedia Commons con licencia libre que permite uso comercial y que todavía no se usaron\nconst cfg = $('Configuración').first().json;\nconst r = $input.first().json;\nconst s = $getWorkflowStaticData('global');\nconst usadas = new Set(s.fotos || []);\nconst limpio = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#039;|&#39;/g, \"'\").replace(/\\s+/g, ' ').trim();\n// Solo dominio público, CC0, CC BY y CC BY-SA (permiten uso comercial). Nada de NC, ND ni licencias raras.\nconst okLic = l => /^(public domain|pd\\b|cc0|cc[ -]by(-sa)?[ -]\\d)/i.test(l) && !/nc|nd/i.test(l.replace(/^cc[ -]/i, ''));\nconst pages = Object.values((r.query || {}).pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));\nconst fotos = [];\nfor (const p of pages) {\n  const ii = (p.imageinfo || [])[0];\n  if (!ii || usadas.has(p.pageid)) continue;\n  const md = ii.extmetadata || {};\n  const lic = limpio(md.LicenseShortName && md.LicenseShortName.value);\n  if (ii.mime !== 'image/jpeg' || !okLic(lic)) continue;\n  if (!ii.width || ii.width < 1200 || ii.width / ii.height < 1.2) continue; // apaisada y de buen tamaño\n  fotos.push({ id: p.pageid, pagina: ii.descriptionurl, fotografo: limpio(md.Artist && md.Artist.value).slice(0, 80) || 'autor desconocido',\n    alt: p.title, licencia: lic, fuente: 'Wikimedia Commons', descarga: ii.thumburl || ii.url });\n  if (fotos.length >= cfg.FOTOS_A_REVISAR) break;\n}\nif (!fotos.length) return [{ json: { sinCandidatas: true, motivo: r.error ? 'Wikimedia respondió con error: ' + JSON.stringify(r.error).slice(0, 200) : `Wikimedia no devolvió fotos aptas para \"${$('Preparar nota').first().json.busquedaFoto}\"` } }];\nreturn fotos.map(f => ({ json: f }));\n"
       },
-      "id": "98946635-68c4-4930-861c-0aff7403227c",
+      "id": "e1de82e7-e89f-4834-a885-4a3e13a1252b",
       "name": "Elegir fotos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4080,
+        4800,
         100
       ]
     },
@@ -463,12 +514,12 @@
           }
         }
       },
-      "id": "c1f30bae-4e8a-4dbb-9608-344311f70a1d",
+      "id": "8f21d814-f503-40bd-a484-4b7d2f3323dc",
       "name": "Descargar fotos",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4320,
+        5040,
         100
       ],
       "onError": "continueRegularOutput"
@@ -480,12 +531,12 @@
         "destinationKey": "foto64",
         "options": {}
       },
-      "id": "03b22d48-e118-401d-9831-1170c43b73d1",
+      "id": "4fae9215-109b-422b-9ad2-2d2f9b07d7dc",
       "name": "Foto a base64",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        4560,
+        5280,
         100
       ],
       "onError": "continueRegularOutput"
@@ -509,12 +560,12 @@
           }
         }
       },
-      "id": "42a8f5f9-6cdc-439a-a6d7-f7e4c550081a",
+      "id": "81b3e9a1-6f1b-40d8-bcac-eb7c8f2402bf",
       "name": "Gemini: revisar foto",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4800,
+        5520,
         100
       ],
       "onError": "continueRegularOutput"
@@ -523,12 +574,12 @@
       "parameters": {
         "jsCode": "// Elige la primera foto que Gemini aprobó (sin logos, marcas ni textos) o usa la imagen de respaldo del tema\nconst cfg = $('Configuración').first().json;\nconst nota = $('Preparar nota').first().json;\nconst cands = $('Elegir fotos').all();\nconst descargas = $('Descargar fotos').all();\nconst revisiones = $input.all().map(i => i.json);\nconst motivos = [];\nfor (let i = 0; i < cands.length; i++) {\n  const c = cands[i].json;\n  if (c.sinCandidatas) { motivos.push(c.motivo); break; }\n  const r = revisiones[i] || {};\n  const txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';\n  let v = {};\n  try { v = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch (e) { motivos.push(`foto ${c.id}: no se pudo revisar`); continue; }\n  const bin = descargas[i] && descargas[i].binary;\n  if (v.apta === true && bin && bin.data) {\n    return [{ json: { tieneFoto: true, imageUrl: cfg.URL_IMAGENES + nota.nombre + '.jpg', archivo: nota.nombre + '.jpg', fotoId: c.id, fotografo: c.fotografo, pagina: c.pagina, licencia: c.licencia, fuente: c.fuente, revision: v.motivo || '', descartadas: motivos }, binary: { data: { ...bin.data, fileName: nota.nombre + '.jpg' } } }];\n  }\n  motivos.push(`foto ${c.id}: ${v.motivo || 'no apta'}`);\n}\nreturn [{ json: { tieneFoto: false, imageUrl: cfg.imagenRespaldo, descartadas: motivos } }];\n"
       },
-      "id": "10e11161-cedc-431a-b1cf-ba9c468283da",
+      "id": "06057385-ed41-4044-8145-c93337dc6762",
       "name": "Elegir foto final",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5040,
+        5760,
         100
       ]
     },
@@ -542,7 +593,7 @@
           },
           "conditions": [
             {
-              "id": "827ea6fa-9cab-43fa-9fec-66affcccbe60",
+              "id": "23d352e3-e10d-49f5-a35f-94df2e57e088",
               "leftValue": "={{ $json.tieneFoto }}",
               "operator": {
                 "type": "boolean",
@@ -555,12 +606,12 @@
         },
         "options": {}
       },
-      "id": "e14ecd53-fa37-4cf8-a7d1-5260bb6f32ae",
+      "id": "92a9c4da-b9b7-476b-ad20-d472af6e1489",
       "name": "¿Hay foto?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        5280,
+        6000,
         100
       ]
     },
@@ -571,12 +622,12 @@
         "binaryData": true,
         "binaryPropertyName": "data"
       },
-      "id": "72ecec5e-b829-4ddc-a9fe-18ac0e743129",
+      "id": "5c7955f9-0345-4c6a-8cdc-6d7e6e46a700",
       "name": "Subir por FTP",
       "type": "n8n-nodes-base.ftp",
       "typeVersion": 1,
       "position": [
-        5520,
+        6240,
         0
       ],
       "retryOnFail": true,
@@ -588,15 +639,15 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "id": "dbfb04e0-8a43-411f-afff-788c853b46ca",
+      "id": "a7d4ce03-ecca-4c7a-8385-29775214e315",
       "name": "Esperar 5 s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        5760,
+        6480,
         0
       ],
-      "webhookId": "4c7be14d-71ca-49e5-9904-3a325654ac08"
+      "webhookId": "f473203d-2b14-4efc-9317-9d3d8a221408"
     },
     {
       "parameters": {
@@ -618,12 +669,12 @@
           }
         }
       },
-      "id": "d7e9e56b-38d0-4b19-bddf-3903285f9e22",
+      "id": "160aedff-9eba-400b-bd2f-e9553b1501eb",
       "name": "Verificar imagen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6000,
+        6720,
         100
       ],
       "onError": "continueRegularOutput"
@@ -632,12 +683,12 @@
       "parameters": {
         "jsCode": "// Revisa que la imagen esté online y arma el JSON exacto para VETAS, validando todo antes de enviar\nconst cfg = $('Configuración').first().json;\nconst nota = $('Preparar nota').first().json;\nconst foto = $('Elegir foto final').first().json;\nconst imageUrl = foto.imageUrl;\nlet ct = '';\n{\n  // Revisa que la imagen esté online y sea JPG\n  const r = $input.first().json;\n  const st = Number(r.statusCode || 0);\n  const headers = Object.fromEntries(Object.entries(r.headers || {}).map(([k, v]) => [k.toLowerCase(), String(v)]));\n  ct = (headers['content-type'] || '').toLowerCase();\n  if (st !== 200) throw new Error(`La imagen no está online: ${imageUrl} respondió HTTP ${st || 'sin respuesta'}`);\n  if (!ct.startsWith('image/jpeg')) throw new Error(`La imagen responde con Content-Type \"${ct}\" y debería ser image/jpeg: ${imageUrl}`);\n}\n\nconst I = JSON.parse(JSON.stringify(nota.idiomas));\n// Crédito de la foto (lo pide la licencia), dentro del cuerpo de la nota\nif (foto.tieneFoto) {\n  const cred = { es: 'Foto', en: 'Photo', br: 'Foto' }, via = { es: 'vía', en: 'via', br: 'via' };\n  for (const k of ['es', 'en', 'br']) I[k].news += cfg.FORMATO === 'html' ? `\\n<p><em>${cred[k]}: ${String(foto.fotografo).replace(/[<>&]/g, '')} (${foto.licencia}) ${via[k]} ${String(foto.fuente).replace(/[<>&]/g, '')}</em></p>` : `\\n\\n${cred[k]}: ${foto.fotografo} (${foto.licencia}) ${via[k]} ${foto.fuente}`;\n}\nconst payload = {\n  titulo: I.es.titulo, copete: I.es.copete, news: I.es.news,\n  titulo_en: I.en.titulo, copete_en: I.en.copete, news_en: I.en.news,\n  titulo_br: I.br.titulo, copete_br: I.br.copete, news_br: I.br.news,\n  image_url: imageUrl,\n};\n// Validaciones del schema\nconst CAMPOS = ['titulo', 'copete', 'news', 'titulo_en', 'copete_en', 'news_en', 'titulo_br', 'copete_br', 'news_br', 'image_url'];\nconst errores = [];\nconst claves = Object.keys(payload);\nif (claves.length !== CAMPOS.length || CAMPOS.some(c => !claves.includes(c))) errores.push('Los campos no son exactamente los 10 pedidos');\nfor (const c of CAMPOS) if (typeof payload[c] !== 'string' || !payload[c].trim()) errores.push(`\"${c}\" está vacío o no es texto`);\nconst contar = s => String(s).replace(/<[^>]+>/g, ' ').split(/\\s+/).filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\nfor (const c of ['news', 'news_en', 'news_br']) { const p = contar(payload[c]); if (p < cfg.MIN_PALABRAS) errores.push(`\"${c}\" tiene ${p} palabras (mínimo ${cfg.MIN_PALABRAS})`); }\nfor (const c of ['titulo', 'titulo_en', 'titulo_br']) if (payload[c].length > 160) errores.push(`\"${c}\" es demasiado largo`);\nfor (const c of ['copete', 'copete_en', 'copete_br']) { const p = contar(payload[c]); if (p < 12 || p > 90) errores.push(`\"${c}\" tiene ${p} palabras`); }\nif (!/^https:\\/\\/www\\.vetas\\.com\\/descarga\\/[a-z0-9._-]+\\.jpg$/i.test(payload.image_url)) errores.push('image_url no tiene el formato https://www.vetas.com/descarga/<archivo>.jpg');\nconst texto = JSON.stringify(payload);\ntry { const back = JSON.parse(texto); if (JSON.stringify(back) !== texto) errores.push('El JSON no se reconstruye igual'); } catch (e) { errores.push('JSON inválido: ' + e.message); }\nif (errores.length) throw new Error('Payload inválido, no se envía:\\n- ' + errores.join('\\n- '));\n\nconst archivoPayload = `${cfg.CARPETA_PAYLOADS}/${nota.nombre}.json`;\nreturn [{ json: {\n  payloadTexto: texto, payloadBase64: Buffer.from(JSON.stringify(payload, null, 2)).toString('base64'),\n  archivoPayload, prueba: cfg.PRUEBA, palabras: { es: contar(payload.news), en: contar(payload.news_en), br: contar(payload.news_br) },\n  imagenContentType: ct,\n} }];\n"
       },
-      "id": "5aa96f95-48c0-4103-bc08-68f1306e442f",
+      "id": "245f37f2-6394-4bf6-ae6e-8f475cdd2a30",
       "name": "Armar payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6240,
+        6960,
         100
       ]
     },
@@ -650,12 +701,12 @@
           "mimeType": "application/json"
         }
       },
-      "id": "a32fdb79-d212-4e99-9e3d-5ffda6eb41a3",
+      "id": "870b1fcf-05fc-41bd-91f9-6fa2f6344457",
       "name": "Payload a archivo",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        6480,
+        7200,
         100
       ]
     },
@@ -666,12 +717,12 @@
         "dataPropertyName": "data",
         "options": {}
       },
-      "id": "f3cc35d6-283e-4bb4-aaaa-4d9851ae77e1",
+      "id": "ea26ff4c-473d-47ad-a9d1-361ab4808ea0",
       "name": "Guardar payload",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        6720,
+        7440,
         100
       ],
       "onError": "continueRegularOutput"
@@ -686,7 +737,7 @@
           },
           "conditions": [
             {
-              "id": "3e1cb84c-5f7a-46a9-ae7d-09cc722e313b",
+              "id": "7ad4a8e5-fed9-4580-839c-5c272c0ccd41",
               "leftValue": "={{ $('Configuración').first().json.PRUEBA }}",
               "operator": {
                 "type": "boolean",
@@ -699,12 +750,12 @@
         },
         "options": {}
       },
-      "id": "f91c449f-fda4-4524-9ad0-2f369a3e3da3",
+      "id": "796401f3-5086-4514-a39a-fb2ff802e35a",
       "name": "¿Modo prueba?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        6960,
+        7680,
         100
       ]
     },
@@ -732,12 +783,12 @@
           }
         }
       },
-      "id": "890fbc2d-591f-4d1f-bd40-057fc44701c7",
+      "id": "b5005891-2f21-47ec-826f-407b517ba73f",
       "name": "Publicar en VETAS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        7200,
+        7920,
         220
       ],
       "onError": "continueRegularOutput"
@@ -752,7 +803,7 @@
           },
           "conditions": [
             {
-              "id": "61c9427d-2c07-4f4a-a42c-98ae455a95c7",
+              "id": "51003002-2630-4f2c-8539-a88672dc63ca",
               "leftValue": "={{ $json.statusCode }}",
               "operator": {
                 "type": "number",
@@ -765,12 +816,12 @@
         },
         "options": {}
       },
-      "id": "47dea61f-7020-4774-92ff-ebe1675b2e49",
+      "id": "6180592a-43ad-4cf7-b577-3ab5b281fb44",
       "name": "¿Error 500?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        7440,
+        8160,
         220
       ]
     },
@@ -798,12 +849,12 @@
           }
         }
       },
-      "id": "d05d17f5-6e42-417d-93c3-92ade9dbd1a1",
+      "id": "41805ca5-40fb-492e-a45f-816ba02de200",
       "name": "Reintentar publicación",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        7680,
+        8400,
         320
       ],
       "onError": "continueRegularOutput"
@@ -812,12 +863,12 @@
       "parameters": {
         "jsCode": "// Reporte final: tema, imagen, payload y respuesta de VETAS\nconst cfg = $('Configuración').first().json;\nconst nota = $('Preparar nota').first().json;\nconst fuente = $('Fuente ok').first().json;\nconst p = $('Armar payload').first().json;\nconst foto = $('Elegir foto final').first().json;\nconst ran = name => { try { return $(name).isExecuted; } catch (e) { return false; } };\nlet respuesta = null, reintento = false;\nif (!cfg.PRUEBA) {\n  const nodo = ran('Reintentar publicación') ? 'Reintentar publicación' : 'Publicar en VETAS';\n  reintento = nodo === 'Reintentar publicación';\n  const r = $(nodo).first().json;\n  const body = typeof r.body === 'string' ? r.body : JSON.stringify(r.body ?? r);\n  respuesta = { status: Number(r.statusCode || 0), cuerpo: String(body).slice(0, 1500) };\n}\nlet guardado = '';\ntry { const g = $('Guardar payload').first().json; if (g && g.error) guardado = ' (no se pudo guardar: ' + String(g.error.message || g.error).slice(0, 150) + ')'; } catch (e) {}\nconst publicada = !cfg.PRUEBA && respuesta.status >= 200 && respuesta.status < 300;\nif (publicada) {\n  // Recién ahora avanza al tema siguiente y recuerda la fuente\n  const s = $getWorkflowStaticData('global');\n  s.temaIdx = (s.temaIdx || 0) + 1;\n  s.usadas = [...(s.usadas || []), fuente.url].slice(-200);\n  if (foto.tieneFoto) s.fotos = [...(s.fotos || []), foto.fotoId].slice(-500);\n}\nconst reporte = {\n  modo: cfg.PRUEBA ? 'PRUEBA (no se publicó)' : (publicada ? 'Publicada' : 'Error al publicar'),\n  tema: cfg.tema,\n  titulo: nota.idiomas.es.titulo,\n  fuente: `${fuente.medio} (${fuente.fecha}) ${fuente.url}`,\n  palabras: p.palabras,\n  imagen_url: foto.imageUrl + (foto.tieneFoto ? ` (foto de ${foto.fotografo}, ${foto.licencia}, vía ${foto.fuente}, revisada sin marcas: ${foto.pagina})` : ' (imagen de respaldo del tema)'),\n  fotos_descartadas: foto.descartadas,\n  archivo_payload: p.archivoPayload + guardado,\n  respuesta_vetas: respuesta ? `HTTP ${respuesta.status}${reintento ? ' (después de reintentar por 500)' : ''}: ${respuesta.cuerpo}` : 'No se envió (modo prueba)',\n};\nconst texto = cfg.PRUEBA\n  ? `Prueba lista (${cfg.tema}): ${nota.idiomas.es.titulo}`\n  : publicada ? `Publicada (${cfg.tema}): ${nota.idiomas.es.titulo}` : `Error al publicar: HTTP ${respuesta.status}`;\nreturn [{ json: { reporte, ok: cfg.PRUEBA || publicada, agente: 'leo', estado: 'listo', texto: texto.slice(0, 190) } }];\n"
       },
-      "id": "82056df5-3399-4e22-b721-678e0af6cc4f",
+      "id": "c6cc39bc-7a26-4f24-a372-e1ee27f080a0",
       "name": "Reporte",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7920,
+        8640,
         100
       ]
     },
@@ -832,12 +883,12 @@
           "timeout": 5000
         }
       },
-      "id": "a86fc4c7-c3c4-4153-923a-70ac874e271d",
+      "id": "766cd07d-3906-4a33-969c-0ba47752d299",
       "name": "Avisar: resultado",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        8160,
+        8880,
         100
       ],
       "onError": "continueRegularOutput"
@@ -846,12 +897,12 @@
       "parameters": {
         "jsCode": "// Si la publicación falló, marca la ejecución como error para que la veas en n8n\nconst r = $('Reporte').first().json;\nif (!r.ok) throw new Error('No se publicó: ' + r.reporte.respuesta_vetas);\nreturn [{ json: r.reporte }];"
       },
-      "id": "2d93057d-c578-438b-a3ab-d7477caf6ea8",
+      "id": "18315aee-f0a4-4e60-9748-78c95050ad96",
       "name": "Terminar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8400,
+        9120,
         100
       ]
     }
@@ -979,6 +1030,39 @@
       ]
     },
     "Gemini: redactar": {
+      "main": [
+        [
+          {
+            "node": "Leer español",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer español": {
+      "main": [
+        [
+          {
+            "node": "Preparar traducciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar traducciones": {
+      "main": [
+        [
+          {
+            "node": "Gemini: traducir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: traducir": {
       "main": [
         [
           {
