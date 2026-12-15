@@ -19,13 +19,14 @@ Cada agente avisa con un POST a `/webhook/vetas-evento` con `{"agente":"vale","e
 
 ## Agente Leo: noticia diaria (`n8n/agente-leo.json`)
 
-Todos los días a las 8 elige un tema (rotan 9), busca con Gemini una noticia real de los últimos 30 días, escribe una nota original de 900 a 1200 palabras en español, inglés y portugués, genera una imagen editorial, la convierte a JPG, la sube por FTP a `/public_html/descarga`, verifica que `https://www.vetas.com/descarga/<archivo>.jpg` responda 200 con `image/jpeg`, valida el JSON (solo los 10 campos) y lo publica en `vetas_bridge.cgi`. Si VETAS responde 500, reintenta una vez con el mismo payload.
+Todos los días a las 8 elige un tema (rotan 9), busca con Gemini una noticia real de los últimos 30 días, escribe una nota original de 900 a 1200 palabras en español, inglés y portugués, valida el JSON (solo los 10 campos) y lo publica en `vetas_bridge.cgi`. Si VETAS responde 500, reintenta una vez con el mismo payload.
+
+Usa solo modelos gratuitos de Gemini (`gemini-2.5-flash`, que incluye búsqueda en Google gratis hasta 500 por día). Por ahora no genera imagen: `image_url` va vacío, o con la imagen fija que pongas en `IMAGEN_POR_DEFECTO` (se verifica que responda 200 e `image/jpeg`).
 
 Para usarlo:
 
 1. Importar `agente-leo.json` en n8n.
-2. En los tres nodos "Gemini: …" elegir la credencial de Gemini (Header Auth `x-goog-api-key`, la misma de Juli).
-3. En "Subir por FTP" crear una credencial FTP (host `ftp.vetas.com`, puerto 21). El usuario y la contraseña van solo en la credencial de n8n, nunca en el flujo ni en este repo.
-4. Ejecutar con "Probar". Arranca en modo prueba (`PRUEBA = true` en "Configuración"): hace todo menos publicar. Revisar el payload guardado y, si está bien, cambiar a `false` y activar el flujo.
+2. En "Gemini: buscar fuente", "Gemini: redactar" y "Gemini: ampliar" elegir la credencial de Gemini (Header Auth `x-goog-api-key`, la misma de Juli).
+3. Ejecutar con "Probar". Arranca en modo prueba (`PRUEBA = true` en "Configuración"): hace todo menos publicar. Revisar el payload guardado y, si está bien, cambiar a `false` y activar el flujo.
 
 El tema y las fuentes usadas se recuerdan solo en las ejecuciones automáticas (flujo activo), no en las manuales.
