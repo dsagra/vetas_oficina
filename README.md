@@ -19,14 +19,23 @@ Cada agente avisa con un POST a `/webhook/vetas-evento` con `{"agente":"vale","e
 
 ## Agente Leo: noticia diaria (`n8n/agente-leo.json`)
 
-Todos los días a las 8 elige un tema (rotan 9), busca noticias reales de los últimos 30 días en Bing News (RSS gratis, en español, inglés y portugués), Gemini elige la mejor, Leo abre el artículo y, escribe una nota original de 900 a 1200 palabras en español, inglés y portugués, valida el JSON (solo los 10 campos) y lo publica en `vetas_bridge.cgi`. Si VETAS responde 500, reintenta una vez con el mismo payload.
+Todos los días a las 8 elige un tema (rotan 9) y:
 
-Usa solo el modelo gratuito `gemini-3.5-flash` (la clave tiene que ser de un proyecto de Google sin facturación). Por ahora no genera imagen: `image_url` va vacío, o con la imagen fija que pongas en `IMAGEN_POR_DEFECTO` (se verifica que responda 200 e `image/jpeg`).
+1. Busca noticias reales de los últimos 30 días en Bing News (RSS gratis, en español, inglés y portugués). Gemini elige las mejores y Leo abre la primera que se puede leer.
+2. Escribe una nota original de 900 a 1200 palabras en español, inglés y portugués a partir del artículo (si queda corta, la amplía una vez).
+3. Busca una foto en Pexels (fotos libres y gratis). Gemini revisa hasta 4 y descarta las que tienen logos, marcas, textos, marcas de agua o caras reconocibles. La primera apta se sube por FTP a `/public_html/descarga` y se agrega el crédito "Foto: <fotógrafo> / Pexels" al final de la nota. Si ninguna sirve, usa la imagen de respaldo del tema (`imagenes-respaldo/`).
+4. Verifica que la imagen responda 200 e `image/jpeg`, valida el JSON (solo los 10 campos) y lo publica en `vetas_bridge.cgi`. Si VETAS responde 500, reintenta una vez con el mismo payload.
+
+Usa solo servicios gratuitos: `gemini-3.5-flash` (clave de un proyecto de Google sin facturación), Bing News y la API de Pexels.
 
 Para usarlo:
 
-1. Importar `agente-leo.json` en n8n.
-2. En "Gemini: elegir noticia", "Gemini: redactar" y "Gemini: ampliar" elegir la credencial de Gemini (Header Auth `x-goog-api-key`, la misma de Juli).
-3. Ejecutar con "Probar". Arranca en modo prueba (`PRUEBA = true` en "Configuración"): hace todo menos publicar. Revisar el payload guardado y, si está bien, cambiar a `false` y activar el flujo.
+1. Subir una vez las 9 imágenes de `imagenes-respaldo/` a `/public_html/descarga` (son las de respaldo, una por tema).
+2. Importar `agente-leo.json` en n8n.
+3. Credenciales (Header Auth):
+   - Gemini (`x-goog-api-key`) en "Gemini: elegir noticia", "Gemini: redactar", "Gemini: ampliar" y "Gemini: revisar foto".
+   - Pexels (`Authorization` = clave de pexels.com/api) en "Buscar foto en Pexels".
+4. Credencial FTP en "Subir por FTP" (host `ftp.vetas.com`). El usuario y la contraseña van solo en n8n, nunca en el flujo ni en este repo.
+5. Ejecutar con "Probar". `PRUEBA = true` en "Configuración" hace todo menos publicar (igual sube la foto); con `false` publica.
 
-El tema y las fuentes usadas se recuerdan solo en las ejecuciones automáticas (flujo activo), no en las manuales.
+El tema, las fuentes y las fotos usadas se recuerdan solo en las ejecuciones automáticas (flujo activo), no en las manuales.
