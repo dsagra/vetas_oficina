@@ -35,6 +35,6 @@ Para usarlo:
 3. Credenciales (Header Auth):
    - Gemini (`x-goog-api-key`) en "Gemini: elegir noticia", "Gemini: redactar", "Gemini: traducir", "Gemini: ampliar" y "Gemini: revisar foto".
 4. Credencial FTP en "Subir por FTP" (host `ftp.vetas.com`). El usuario y la contraseña van solo en n8n, nunca en el flujo ni en este repo.
-5. Ejecutar con "Probar". `PRUEBA = true` en "Configuración" hace todo menos publicar (igual sube la foto); con `false` publica.
+5. Ejecutar con "Probar". `PRUEBA = true` en "Configuración" hace todo menos publicar (igual sube la foto); con `false` publica. Entre cada pedido a Gemini hay una pausa de 60 segundos (límite del plan gratis), así que una nota tarda unos 8-10 minutos.
 
 El tema, las fuentes y las fotos usadas se recuerdan solo en las ejecuciones automáticas (flujo activo), no en las manuales.
